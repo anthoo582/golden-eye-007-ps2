@@ -1,0 +1,994 @@
+#if 0
+#ifndef _AI_CMD
+    #define _SYNHILITE
+    #include "juego/juego.h"
+    #include "personajes/ia.h"
+    #include "game/chr2.h"
+    void aiExecute2(void *Entityp, s32 EntityType)    {    u8 *sp7B0;    u8 *sp7AC;    u32 Offset;    ChrRecord *ChrEntityp = 0;    VehichleRecord *VehichleEntityp;    VehichleRecord *AircraftEntityp;    u8 *AiListp;   u8 *CurrentCommandp = AiListp + Offset;   switch (CurrentCommandp[0]){case 0:
+    #define _AI_CMD(CODE)
+    #define _AI_DEBUG(CODE)
+    #define _AI_CMD_POLYMORPH(PRE, NAME, CMD_PARAMS_POST, POLY_PARAMS)
+    #define BYTE()
+    #define DBYTE()
+    #define TBYTE()
+    #define QBYTE()
+#endif
+#endif
+/*
+//#Useful Regex:
+/(^\*.{78,78}?)(.*)(\*$)/  $1$3  regex for long comments trimming
+(^_.*?\()(.*?,)(.*$)             Matches command name replace with $1CMDNAME,$3
+
+//##Change log:
+//!FIXED! 02/02/2020 Use of CMDNAME mandatory for Polymorph
+//!FIXED! 05/11/2020 No longer need Number of Params, they are calculated.
+//BUG!   11/11/2020 Attempt at more automated All-in-One command that did away
+                  with defines worked except for polymorph description...
+                  Syntax was as below:
+                  (command, description, params, code,(polymorphs))
+*/
+
+
+
+
+//==============================================================================
+//## GOTO NEXT
+//==============================================================================
+#if 0 /*//BUG All-in-One command failed on description inclusion during loop (newlines)*/
+_AI_CMD(GONEXT,
+    /*******************************************************************************
+    * Skips a22ll commands between this command and LABEL then continues
+    * executing after found LABEL
+    ********************************************************************************
+    * @param     LABEL: 8bit Integer/enum ID of label to Go To
+    * @return    Nothing, Move Execution to Next Label with ID LABEL or End
+    * @exception Does Not search from beginning
+    *******************************************************************************/,
+    (BYTE(LABEL)),
+    {  /*Match*/
+        AIRecord1 *ai = AiListp + Offset;
+        Offset        = chraiGoToLabel(AiListp, Offset, ai->val);
+        break;
+    },
+    (
+        (BREAK(ID), (id, 2)),
+        (BREAK1(ID), (id, 2)),
+        (
+            CON(ID), (ID,4),(, (SLEEP(), SLEEP3))),
+        (ANO(ID), (ID,6), (SLEEP()))
+    ))
+#endif
+
+/* #define CMDNAME GOTO_NEXT */
+#define CMDNAME GotoNext
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Skips all commands between this command and LABEL then continues
+* executing after found LABEL
+********************************************************************************
+* @param     LABEL: 8bit Integer/enum ID of label to Go To
+* @return    Continue execution from LABEL or End
+* @exception Does Not search from beginning
+*******************************************************************************/
+
+#define PARAMS BYTE(LABEL)
+
+_AI_CMD({ /*Match*/
+          AIRecord1 *ai = AiListp + Offset;
+          Offset        = chraiGoToLabel(AiListp, Offset, ai->val);
+          break;
+})
+
+//ALIAS FOR SYNTAX SUGER
+_AI_CMD_POLYMORPH(,
+                  BREAK,
+                  (LABEL),
+                  (LABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GOTO FIRST
+//==============================================================================
+
+/* #define CMDNAME GOTO_FIRST */
+#define CMDNAME GotoFirst
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Starting from the beginning, Skips all commands until LABEL - continues
+* executing after found LABEL
+********************************************************************************
+* @param     LABEL: 8bit Integer/enum ID of label to Go To
+* @return    Continue execution from LABEL or End
+* @exception None
+*******************************************************************************/
+
+#define PARAMS BYTE(LABEL)
+
+_AI_CMD({ /*Match*/
+          AIRecord1 *ai = AiListp + Offset;
+          Offset        = chraiGoToLabel(AiListp, 0, ai->val);
+          break;
+})
+
+//ALIAS FOR SYNTAX SUGER
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* LOOP back to DO with ID
+********************************************************************************
+* @param     ID: 8bit Integer/enum ID of DO
+* @return    Loop Back and Continue execution from LABEL
+* @exception Must have valid DO ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH( ,
+                  LOOP,
+                  (ID),
+                  (ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Exit LOOP early and go back to DO with ID
+********************************************************************************
+* @param     ID: 8bit Integer/enum ID of DO
+* @return    Loop back and Continue execution from LABEL
+* @exception Must have valid DO ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH( ,
+                  CONTINUE,
+                  (ID),
+                  (ID))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LABEL
+//==============================================================================
+
+/* #define CMDNAME LABEL */
+#define CMDNAME Label
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Used as a target for Loops and Conditionals
+********************************************************************************
+* @param     ID: 8bit Integer/enum ID
+* @return    Nothing
+* @exception None
+*******************************************************************************/
+
+#define PARAMS BYTE(ID)
+
+_AI_CMD(
+    {
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//ALIAS FOR SYNTAX SUGER
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* DO LOOP with ID
+********************************************************************************
+* @param     ID: 8bit Integer/enum ID of DO
+* @return    Nothing
+* @exception Do NOT re-use the ID again within this block
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  DO,
+                  /*label*/(ID) /*HACK - The way Polymorphs work mean
+                                       the CMDNAME is always first, afterwards
+                                       we can stuff the Polymorph with as many
+                                       commands as we want
+                                       Here we want :
+                                           Label(ID) Yield()
+                                       so we place Yield() after (ID)*/
+                  Yield(),
+                  (ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* DO INFINITE LOOP with ID
+********************************************************************************
+* @param     ID: 8bit Integer/enum ID of LOOP
+* @return    Nothing
+* @exception Must have unique ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  YIELD_FOREVER,
+                  (ID)
+                  Yield()
+                  GotoFirst(ID),
+                  (ID))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## Yield
+//==============================================================================
+
+/* #define CMDNAME SLEEP */
+#define CMDNAME Yield
+
+#define DESCRIPTION\
+/*******************************************************************************
+* Halt the AI List - frees engine to start executing next AI List until all
+* Lists have been executed for game tick.
+********************************************************************************
+* @return    Current AI List Position
+* @exception Off-screen/idle guard's will take 14 game ticks instead of 1 tick
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD({ /*83% Match*/
+          Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+          if (ChrEntityp)
+          {
+              ChrEntityp->ailist   = AiListp;
+              ChrEntityp->aioffset = Offset;
+          }
+          else if (VehichleEntityp)
+          {
+              VehichleEntityp->ailist   = AiListp;
+              VehichleEntityp->aioffset = Offset;
+          }
+          else if (AircraftEntityp)
+          {
+              AircraftEntityp->ailist   = AiListp;
+              AircraftEntityp->aioffset = Offset;
+          }
+          return;
+})
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## END
+//==============================================================================
+
+/* #define CMDNAME ENDLIST */
+#define CMDNAME EndList /*canonical name*/
+
+#define DESCRIPTION\
+/*******************************************************************************
+* Used for AI List parser to check when List ends
+********************************************************************************
+* @exception: Not recommended to execute this command - to finish a List create
+*             an infinite loop (YIELD_FOREVER) or jump to GAILIST_DEAD_AI
+*             when List has finished tasks
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD({return;}/*Match*/)
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## JUMP TO AI LIST
+//==============================================================================
+
+/* #define CMDNAME JUMP_TO_AI_LIST */
+#define CMDNAME SetChrAiList
+
+#define DESCRIPTION\
+/******************************************************************************
+* Set Chr's current AI List to beginning of AI_LIST_ID and execute at
+* next opportunity.
+*******************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @param      AI_LIST_ID: 16bit pointer to AI List within Chr/Global
+* @exception: Not recommended to Go to a BG List (10XX)
+******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), DBYTE(AI_LIST_ID)
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        ChrRecord *chr;
+        u16        AI_LIST_ID = CharArrayTo16(ai->val,1);
+        u8         CHR_NUM    = ai->val[0];
+        if (CHR_NUM == ((u8)CHR_SELF))
+        {
+            AiListp = ailistFindById(AI_LIST_ID);
+            Offset  = 0;
+        }
+        else
+        {
+            chr = chrFindById(ChrEntityp, CHR_NUM);
+            if (chr)
+            {
+                chr->ailist   = ailistFindById(AI_LIST_ID);
+                chr->aioffset = 0;
+                chr->sleep    = 0;
+            }
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    }
+)
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Jump my AI to AI_LIST_ID then return to Standard Guard
+*******************************************************************************
+* @return     None - Will continue as "Standard Guard"
+* @param      AI_LIST_ID: AI List to execute
+* @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(SetReturnAiList(GAILIST_STANDARD_GUARD),
+                  JUMPTO_THEN_GUARD,
+                  (CHR_SELF, (!isBGAIListID(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_SUB)),
+                  (AI_LIST_ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Jump my AI to AI_LIST_ID and loop
+*******************************************************************************
+* @return     None - Will Loop the New AI List
+* @param      AI_LIST_ID: AI List to execute
+* @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(SetReturnAiList(AI_LIST_ID),
+                  JUMPTO_THEN_LOOP,
+                  (CHR_SELF, (!isBGAIListID(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_SUB)),
+                  (AI_LIST_ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Jump To Another AI List
+*******************************************************************************
+* @return     None
+* @param      AI_LIST_ID: AI List to execute
+* @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  JumpTo,
+                  (CHR_SELF, (!isBGAIListID(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_SUB)),
+                  (AI_LIST_ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Set Bond's Cinema AI List
+*******************************************************************************
+* @param      AI_LIST_ID: AI List for Bond to execute during cinema
+* @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+*             Only use when Bond has a 3rd person model (cutscenes)
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  SetBondsAiList,
+                  (CHR_BOND_CINEMA, (!isBGAIListID(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_NOTCHR)),
+                  (AI_LIST_ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Set my Clone's AI List
+*******************************************************************************
+*   @param      AI_LIST_ID: AI List for Bond to execute during cinema
+*   @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  SetMyClonesAiList,
+                  (CHR_CLONE, (!isBGAIListID(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_NOTCHR)),
+                  (AI_LIST_ID))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/******************************************************************************
+* Call AI Subroutine with AI_LIST_ID and return (If subroutine allows)
+*******************************************************************************
+* @return     Restart Calling AI list on Return
+* @param      AI_LIST_ID: AI List to execute (Must be a subroutine/have return)
+* @exception: AI_LIST_ID Must NOT be a BG List (10XX)
+*             "THIS" must be defined for this function to be able to return
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(\
+                  IF_ELSE DEFER(LPAREN)() DEFINED DEFER(LPAREN)() THIS DEFER(RPAREN)() \
+                   DEFER(RPAREN)() DEFER(LPAREN)() AI_ERR_NO_THIS   DEFER(RPAREN)() DEFER(LPAREN)() DEFER(LPAREN)() \
+                  SetReturnAiList(THIS) ,\
+                  CALL,\
+                  (CHR_SELF, (!isBGAIListID(AI_LIST_ID) && isSubroutine(AI_LIST_ID) ? AI_LIST_ID : AI_ERR_NOTSUB)) DEFER2(RPAREN)() DEFER2(RPAREN)() DEFER2(COMMA)(),\
+                  (AI_LIST_ID)\
+)
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## SET RETURN AI LIST
+//==============================================================================
+
+/* #define CMDNAME SET_RETURN_AI_LIST */
+#define CMDNAME SetReturnAiList
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set the Return AI List - used by aiReturn
+********************************************************************************
+* @param      AI_LIST_ID to be able to return to
+* @exception: Not recommended to set stored List to a BG List (10XX)
+*******************************************************************************/
+
+#define PARAMS DBYTE(AI_LIST_ID)
+
+_AI_CMD(
+    {
+        AIRecord *ai         = AiListp + Offset;
+        u16       AI_LIST_ID = CharArrayTo16(ai->val,0);
+        if (ChrEntityp)
+        {
+            ChrEntityp->aireturnlist = AI_LIST_ID;
+        }
+        else if (VehichleEntityp)
+        {
+            VehichleEntityp->aireturnlist = AI_LIST_ID;
+        }
+        else if (AircraftEntityp)
+        {
+            AircraftEntityp->aireturnlist = AI_LIST_ID;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## JUMP TO RETURN AI LIST
+//==============================================================================
+
+/* #define CMDNAME JUMP_TO_RETURN_AI_LIST */
+#define CMDNAME Return
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Jump the return AI List set in chr struct - pointer set by SetReturnAiList
+* Used for subroutine Lists.
+********************************************************************************
+* @return     Continue execution from beginning of stored return list ID
+* @exception: If stored return List pointer is not set, game will crash
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        if (ChrEntityp)
+        {
+            AiListp = ailistFindById(ChrEntityp->aireturnlist);
+        }
+        else if (VehichleEntityp)
+        {
+            AiListp = ailistFindById(VehichleEntityp->aireturnlist);
+        }
+        else if (AircraftEntityp)
+        {
+            AiListp = ailistFindById(AircraftEntityp->aireturnlist);
+        }
+        Offset = 0;
+        break;
+    })
+
+
+
+#undef DESCRIPTION
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD ANIMATION STOP
+//==============================================================================
+
+/* #define CMDNAME GUARD_ANIMATION_STOP */
+#define CMDNAME Stop
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Immediately Reset me back to idle pose
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chraiStopAnimation(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD KNEEL
+//==============================================================================
+
+/* #define CMDNAME GUARD_KNEEL */
+#define CMDNAME Kneel
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Make me kneel on one knee
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        check_if_able_to_then_kneel(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## PLAY ANIMATION
+//==============================================================================
+
+/* #define CMDNAME GUARD_PLAY_ANIMATION */
+#define CMDNAME PlayAnimation
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Play an animation
+********************************************************************************
+* @param      START/END: set to -1/-1 will playback the entire animation length.
+* @param      INTERPOL_TIME: will set how long it will take to transition
+*                            from the previous state.
+* @param      ANIMATION_ID: Use ANIM_# enum
+* @param      BITFIELD: Use ANIM_# Bit flags
+* @exception: If interpolation time is too low it may crash! - use 16 if unsure.
+*             Start/End Keyframe 30 tick units.
+*             Interpolation use 60 tick units.
+*******************************************************************************/
+
+#define PARAMS DBYTE(ANIMATION_ID), DBYTE(START_TIME30),DBYTE(END_TIME30), BYTE(BITFIELD), BYTE(INTERPOL_TIME60)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        s32       startframe, anim_id, zero, endframe;
+        anim_id    = CharArrayTo16(ai->val,0);
+        startframe = CharArrayTo16(ai->val,2);
+        endframe   = CharArrayTo16(ai->val,4);
+        if (startframe == (u16)-1)
+        {
+            startframe = 0;
+        }
+        if (endframe == (u16)-1)
+        {
+            endframe = -1;
+        }
+        if (ChrEntityp)
+        {
+            check_if_able_to_then_perform_animation(ChrEntityp, anim_id, startframe, endframe, ai->val[6], ai->val[7]);
+        }
+        else if (AircraftEntityp)
+        {
+            zero = 0;
+            modelSetAnimation(AircraftEntityp->model, animation_table_ptrs2[anim_id], zero, startframe, 0.5f, (s32)ai->val[7]);
+            if (endframe >= 0)
+            {
+                modelSetAnimEndFrame(AircraftEntityp->model, endframe);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Play an animation
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  PlayAnimationSimple,
+                  (ANIMATION_ID, -1, -1,
+                    ANIM_UNKNOWN | ANIM_LOOP_HOLD_LAST_FRAME,
+                    ANIM_DEFAULT_INTERPOLATION),
+                  (ANIMATION_ID))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD PLAYING ANIMATION
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_PLAYING_ANIMATION */
+#define CMDNAME IFPlayingAnimation
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Am I in animation playback state? (ACT_ANIM)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = (AiListp + Offset);
+        if (ChrEntityp->actiontype == ACT_ANIM)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD POINTS AT BOND
+//==============================================================================
+
+/* #define CMDNAME GUARD_POINTS_AT_BOND */
+#define CMDNAME PointAtBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Point only if Bond is directly in front of me, else command is
+* ignored
+********************************************************************************
+* @exception: Global AI List GAILIST_ATTACK_BOND skips this command
+*             if bit field flag FLAGS2_DONT_POINT_AT_BOND is on
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chrTrySurprisedOneHand(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD LOOKS AROUND SELF
+//==============================================================================
+
+/* #define CMDNAME GUARD_LOOKS_AROUND_SELF */
+#define CMDNAME LookSurprised
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Make me look around when shots land near me
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chrTrySurprisedLookAround(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY SIDESTEPPING
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_SIDESTEPPING */
+#define CMDNAME TRYSidestepping
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to sidestep
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Direction is random
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+                {
+    AIRecord1 *ai = AiListp + Offset;
+    if (actor_steps_sideways(ChrEntityp))
+    {
+        Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+    }
+    else
+    {
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+    }
+    break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY HOPPING SIDEWAYS
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_HOPPING_SIDEWAYS */
+#define CMDNAME TRYSideHopping
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to hop sideways
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Direction is random
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_hops_sideways(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY RUNNING TO SIDE
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_RUNNING_TO_SIDE */
+#define CMDNAME TRYSideRunning
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Run sideways of Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Direction is random
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_Runs_sideways(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRING WALK
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRING_WALK */
+#define CMDNAME TRYFiringWalk
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to walk and fire at Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Bond needs to be at long distance away from guard to work
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_walks_and_fires(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRING RUN
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRING_RUN */
+#define CMDNAME TRYFiringRun
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Run and fire at Bond,
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Bond needs to be at long distance away from guard to work
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)

@@ -1,0 +1,2 @@
+
+OSViMode osViModeTable[42] = {

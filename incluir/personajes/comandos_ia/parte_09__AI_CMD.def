@@ -1,0 +1,996 @@
+
+/* #define CMDNAME GUARD_SET_ARMOUR */
+#define CMDNAME SetMyArmour
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My armour value - the higher the value, the higher the armour.
+* Armoured guards will not show hit reactions. They also do NOT instantly die
+* from explosions, instead taking damaged based on how close they are to
+* explosions like Bond. To any setup designers reading this, please use armour
+* sparingly!
+********************************************************************************
+* @param      ARMOUR: Unsigned (Default = 0)
+* @exception: Subtracts from chr->damage - negative damage means guard has armour.
+*             Instead of storing armour as a separate chr variable, we reuse the
+*             current damage and read negative damage as armour.
+*             Will use 007 health modifier if difficulty mode 007 is active.
+*             -1 will be set to 6553.5f armour, or -6553.5f damage (Invincible)
+*******************************************************************************/
+
+#define PARAMS DBYTE(AMOUNT)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       amount = CharArrayTo16(ai->val,0) * 0.1f; /*if (cheatIsActive(CHEAT_ENEMYSHIELDS) { amount = amount < 8 ? 8 : amount; }*/
+        chrAddHealth(ChrEntityp, amount);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    SetMyArmourF,
+                    ((u16)(AMOUNT*10)),
+                    (AMOUNT))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Remove All damage from me
+********************************************************************************
+* @return     Continue execution from DONELABEL
+* @param      LOOPLABEL: Private ID for internal loop
+*******************************************************************************/
+_AI_CMD_POLYMORPH( \
+    DO(LOOPLABEL) \
+        IFMyHealthGreaterThanF(3.5,DONELABEL),
+        RemoveMyDamage, (5) \
+    LOOP(LOOPLABEL), /* Loop till health > 3 (damage < 1) */
+                (LOOPLABEL, DONELABEL)/*PolyParams*/
+                )
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET SPEED RATING
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_SPEED_RATING */
+#define CMDNAME SetMySpeedRating
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My speed rating - controls how quickly I animate.
+********************************************************************************
+* @param      SPEED_RATING: Signed* 0 - 100 (Default = 0)
+* @exception: Sets to chr->speedrating.
+*             Negative values will make guard animate slower - this affects
+*             firing animations.
+*             Does NOT use 007 reaction speed modifier.
+*             Do NOT use values above 100 or below 0 or it may crash
+*******************************************************************************/
+
+#define PARAMS BYTE(SPEED_RATING)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            s8 val;
+        } *ai                   = AiListp + Offset;
+        ChrEntityp->speedrating = ai->val;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET ARGH RATING
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_ARGH_RATING */
+#define CMDNAME SetMyArghRating
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My argh rating - controls how quickly I recover from being shot.
+********************************************************************************
+* @param      ARGH_RATING Signed* 0-100 (Default = 0) (100 is almost no hit
+*             reaction)
+* @exception: Sets to chr->arghrating.
+*             Negative values will make guard animate slower - this affects
+*             firing animations.
+*             Does NOT use 007 reaction speed modifier
+*             Do NOT use values above 100 or below 0 or it may crash
+*******************************************************************************/
+
+#define PARAMS BYTE(ARGH_RATING)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            s8 val;
+        } *ai = AiListp + Offset;
+        ChrEntityp->arghrating = ai->val;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET ACCURACY RATING
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_ACCURACY_RATING */
+#define CMDNAME SetMyAccuracyRating
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My Accuracy Rating - controls how accurately I fire my weapon
+********************************************************************************
+* @param      ACCURACY_RATING: Signed* 0 - 100 (Default = 0)
+* @exception: Sets to chr->accuracyrating.
+*             Does NOT use 007 accuracy modifier
+*******************************************************************************/
+
+#define PARAMS BYTE(ACCURACY_RATING)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            s8 val;
+        } *ai                      = AiListp + Offset;
+        ChrEntityp->accuracyrating = ai->val;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD FLAGS2 SET ON
+//==============================================================================
+
+/* #define CMDNAME GUARD_BITFIELD_SET_ON */
+#define CMDNAME SetMyFlags2
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My/BG flags2
+********************************************************************************
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(BITS)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        chrSetFlags(ChrEntityp, ai->val[0]);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  SetBGFlags2,
+                  (BITS),
+                  (BITS))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+
+//==============================================================================
+//## GUARD FLAGS2 SET OFF
+//==============================================================================
+
+/* #define CMDNAME GUARD_BITFIELD_SET_OFF */
+#define CMDNAME UnsetMyFlags2
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset flags2
+********************************************************************************
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(BITS)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        chrUnsetFlags(ChrEntityp, ai->val[0]);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  UnsetBGFlags2,
+                  (BITS),
+                  (BITS))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD FLAGS2 IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_BITFIELD_IS_SET_ON */
+#define CMDNAME IFMyFlags2Has
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If flags2 has BITS enabled
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(BITS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrHasFlag(ChrEntityp, ai->val[0]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  IFBGFlags2Has,
+                  (BITS),
+                  (BITS))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR FLAGS2 SET ON
+//==============================================================================
+
+/* #define CMDNAME CHR_BITFIELD_SET_ON */
+#define CMDNAME SetChrBitfield
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set flags2 for CHR_NUM
+********************************************************************************
+* @param CHR_NUM: ID of Chr (0-240)
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(BITS)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        chrSetFlagsById(ChrEntityp, ai->val[0], ai->val[1]);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR FLAGS2 SET OFF
+//==============================================================================
+
+/* #define CMDNAME CHR_BITFIELD_SET_OFF */
+#define CMDNAME UnsetChrBitfield
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset flags2 for CHR_NUM
+********************************************************************************
+* @param CHR_NUM: ID of Chr (0-240)
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(BITS)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        chrUnsetFlagsById(ChrEntityp, ai->val[0], ai->val[1]);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR FLAGS2 IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_BITFIELD_IS_SET_ON */
+#define CMDNAME IFChrBitfieldHas
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If flags2 has BITS enabled
+********************************************************************************
+* @return         Continue execution from LABEL if TRUE
+* @param CHR_NUM: ID of Chr (0-240)
+* @param BITS: Can be used to store a custom flag per chr, useful for missions.
+*              Global Lists use flag 01, which is defined as
+*              FLAGS2_DONT_POINT_AT_BOND.
+*              Other bits are free to use for setups AI Lists.
+*              BG Lists are free to utilize the entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(BITS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrHasFlagById(ChrEntityp, ai->val[0], ai->val[1]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECTIVE BITFIELD SET ON
+//==============================================================================
+
+/* #define CMDNAME OBJECTIVE_BITFIELD_SET_ON */
+#define CMDNAME SetObjectiveBitfield
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set bits in objective bit field
+********************************************************************************
+* @param      BITFIELD: 32 bits
+* @exception: Can be used to store a mission unique objective flag, which can be
+*             linked to mission objectives.
+*             It can also be used to store miscellaneous flags used by other
+*             AI Lists
+*             If a mission objective is changed while in third person, it will
+*             not be updated on the briefing page - all mission objectives
+*             status are locked while in third person
+*******************************************************************************/
+
+#define PARAMS QBYTE(BITFIELD)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        s32       flags = CharArrayTo32(ai->val,0);
+        chrSetStageFlags(ChrEntityp, flags);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECTIVE BITFIELD SET OFF
+//==============================================================================
+
+/* #define CMDNAME OBJECTIVE_BITFIELD_SET_OFF */
+#define CMDNAME UnsetObjectiveBitfield
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset bits in objective bit field
+********************************************************************************
+* @param      BITFIELD: 32 bits
+* @exception: Can be used to store a mission unique objective flag, which can be
+*             linked to mission objectives.
+*             It can also be used to store miscellaneous flags used by other
+*             AI Lists
+*             If a mission objective is changed while in third person, it will
+*             not be updated on the briefing page - all mission objectives
+*             status are locked while in third person
+*******************************************************************************/
+
+#define PARAMS QBYTE(BITFIELD)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        s32       flags = CharArrayTo32(ai->val,0);
+        chrUnsetStageFlags(ChrEntityp, flags);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECTIVE BITFIELD IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECTIVE_BITFIELD_IS_SET_ON */
+#define CMDNAME IFObjectiveBitfieldHas
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If ObjectiveBitfield has BITS enabled
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS QBYTE(BITS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        s32       flags = CharArrayTo32(ai->val,0);
+        if (chrHasStageFlag(ChrEntityp, flags)) /* PD && ai->val[4] == 1) || (!chrHasStageFlag(ChrEntityp, flags) && ai->val[4] == 0* */
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD FLAGS SET ON
+//==============================================================================
+
+/* #define CMDNAME GUARD_FLAGS_SET_ON */
+#define CMDNAME SetMychrflags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My/BG chrflags
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*             Can be used by BG AI Lists, BG AI Lists are free to utilize the
+*             entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS QBYTE(CHRFLAGS)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        CHRFLAG   flags = CharArrayTo32(ai->val,0);
+        ChrEntityp->chrflags |= flags;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    SetBGchrflags,
+                    (CHRFLAGS),
+                    (CHRFLAGS))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD FLAGS SET OFF
+//==============================================================================
+
+/* #define CMDNAME GUARD_FLAGS_SET_OFF */
+#define CMDNAME UnsetMychrflags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My/BG chrflags
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*             Can be used by BG AI Lists, BG AI Lists are free to utilize the
+*             entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS QBYTE(CHRFLAGS)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        CHRFLAG   flags = CharArrayTo32(ai->val,0);
+        ChrEntityp->chrflags &= ~flags;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    UnsetBGchrflags,
+                    (CHRFLAGS),
+                    (CHRFLAGS))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD FLAGS IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_FLAGS_IS_SET_ON */
+#define CMDNAME IFMychrflagsHas
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My/BG chrflags has CHRFLAGS set
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @return     Continue execution from LABEL if TRUE
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*             Can be used by BG AI Lists, BG AI Lists are free to utilize the
+*             entire spectrum of flags
+*******************************************************************************/
+
+#define PARAMS QBYTE(CHRFLAGS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        CHRFLAG   flags = CharArrayTo32(ai->val,0);
+        if ((ChrEntityp->chrflags & flags) == flags)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFBGchrflagsHas,
+                    (CHRFLAGS),
+                    (CHRFLAGS))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR FLAGS SET ON
+//==============================================================================
+
+/* #define CMDNAME CHR_FLAGS_SET_ON */
+#define CMDNAME SetChrchrflags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set chr chrflags
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), QBYTE(CHRFLAGS)
+
+_AI_CMD(
+    {
+        AIRecord * ai    = AiListp + Offset;
+        CHRFLAG    flags = CharArrayTo32(ai->val,1);
+        ChrRecord *chr   = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr)
+        {
+            chr->chrflags |= flags;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR FLAGS SET OFF
+//==============================================================================
+
+/* #define CMDNAME CHR_FLAGS_SET_OFF */
+#define CMDNAME UnsetChrchrflags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset chr chrflags
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), QBYTE(CHRFLAGS)
+
+_AI_CMD(
+    {
+        AIRecord * ai    = AiListp + Offset;
+        CHRFLAG    flags = CharArrayTo32(ai->val,1);
+        ChrRecord *chr   = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr)
+        {
+            chr->chrflags &= ~flags;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR FLAGS IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_FLAGS_IS_SET_ON */
+#define CMDNAME IFChrchrflagsHas
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Chr chrflags has CHRFLAGS set
+********************************************************************************
+* @param CHRFLAGS: uses CHRFLAG_# defines.
+* @return     Continue execution from LABEL if TRUE
+* @exception: Chr->chrflags are not AI List or setup exclusive, they are
+*             controlled by many parts of the engine.
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), QBYTE(CHRFLAGS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai    = AiListp + Offset;
+        CHRFLAG    flags = CharArrayTo32(ai->val,1);
+        ChrRecord *chr   = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && (chr->chrflags & flags) == flags)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[5]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT FLAGS 1 SET ON
+//==============================================================================
+
+/* #define CMDNAME OBJECT_FLAGS_1_SET_ON */
+#define CMDNAME SetObjectFlags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set object flags
+********************************************************************************
+* @param BITFIELD uses PROPFLAG_# defines
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), QBYTE(BITFIELD)
+
+_AI_CMD(
+    {
+        AIRecord *    ai    = AiListp + Offset;
+        s32           flags = CharArrayTo32(ai->val,1);
+        ObjectRecord *obj   = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            obj->flags |= flags;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT FLAGS 1 SET OFF
+//==============================================================================
+
+/* #define CMDNAME OBJECT_FLAGS_1_SET_OFF */
+#define CMDNAME UnsetObjectFlags
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset object flags
+********************************************************************************
+* @param BITFIELD uses PROPFLAG_# defines
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), QBYTE(BITFIELD)
+
+_AI_CMD(
+    {
+        AIRecord *    ai    = AiListp + Offset;
+        s32           flags = CharArrayTo32(ai->val,1);
+        ObjectRecord *obj   = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            obj->flags &= ~flags;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECT FLAGS 1 IS SET ON
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECT_FLAGS_1_IS_SET_ON */
+#define CMDNAME IFObjectFlagsHas
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If object flags has BITS
+********************************************************************************
+* @param BITS: uses PROPFLAG_# defines
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), QBYTE(BITS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai    = AiListp + Offset;
+        s32           flags = CharArrayTo32(ai->val,1);
+        ObjectRecord *obj   = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && (obj->flags & flags) == flags)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[5]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT FLAGS 2 SET ON
+//==============================================================================
+
+/* #define CMDNAME OBJECT_FLAGS_2_SET_ON */
+#define CMDNAME SetObjectFlags2
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set object flags2
+********************************************************************************
+* @param BITS: uses PROPFLAG2_# defines
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), QBYTE(BITS)
+
+_AI_CMD(
+    {
+        AIRecord *    ai    = AiListp + Offset;
+        s32           flags = CharArrayTo32(ai->val,1);
+        ObjectRecord *obj   = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            obj->flags2 |= flags;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT FLAGS 2 SET OFF
+//==============================================================================
+
+/* #define CMDNAME OBJECT_FLAGS_2_SET_OFF */
+#define CMDNAME UnsetObjectFlags2

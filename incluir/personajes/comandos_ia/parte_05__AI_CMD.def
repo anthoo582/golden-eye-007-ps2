@@ -1,0 +1,994 @@
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrIsTargetNearlyInSight(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD WAS SHOT WITHIN LAST 10 SECS
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_WAS_SHOT_OR_SEEN_WITHIN_LAST_10_SECS */
+#define CMDNAME IFIWasShotRecently
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Was I shot (by anyone) or seen Bond within the last 10 seconds?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: This will NOT count guard as shot if they are invincible/have armour.
+*             When using with IFISeeBond, make sure IFISeeBond takes
+*             priority over IFIWasShotRecently.
+*             To check if guard was hit/damaged use
+*             IFChrWasDamagedSinceLastCheck/IFIWasShotRecently
+*             instead, or check if flags CHRFLAG_WAS_DAMAGED/CHRFLAG_WAS_HIT are set
+*             using IFMyFlagsAreSet OR IFChrFlagsAreSet
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrSawTargetRecently(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HEARD BOND WITHIN LAST 10 SECS
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HEARD_BOND_WITHIN_LAST_10_SECS */
+#define CMDNAME IFIHeardBondRecently
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did I hear Bond fire weapon within the last 10 seconds?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Uses chr->hearingscale while listening for Bond. To check if Bond has
+*             now fired weapon instead of within the last 10 seconds, use
+*             IF_GUARD_HEARD_BOND
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrHeardTargetRecently(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD IN ROOM WITH CHR
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_IN_ROOM_WITH_CHR */
+#define CMDNAME IFImInRoomWithChr
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Am I in same room as chr?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, *ai->val);
+        if (chr && chr->prop && check_if_position_in_same_room(ChrEntityp, &chr->prop->pos, chr->prop->stan))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HAS NOT BEEN SEEN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HAS_NOT_BEEN_SEEN */
+#define CMDNAME IFIveNotBeenSeen
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Have I been on-screen yet?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: When Bond has seen guard, it will add flag CHRFLAG_HAS_BEEN_ON_SCREEN
+*             to chr->chrflags. The seen flag will be set for duration of level
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (!(ChrEntityp->chrflags & CHRFLAG_HAS_BEEN_ON_SCREEN))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD IS ON SCREEN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_IS_ON_SCREEN */
+#define CMDNAME IFImOnScreen
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Am I currently being rendered on screen?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Portals will affect this commands output.
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if ((ChrEntityp->prop->flags & PROPFLAG_ONSCREEN))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD ROOM CONTAINING SELF IS ON SCREEN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_ROOM_CONTAINING_SELF_IS_ON_SCREEN */
+#define CMDNAME IFMyRoomIsOnScreen
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my room being rendered on screen?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Only checks if room is being rendered, not if Bond can see guard.
+*             To check if guard is being rendered use IF_GUARD_IS_ON_SCREEN
+*             instead.
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (getROOMID_isRendered(getTileRoom(ChrEntityp->prop->stan)))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF ROOM CONTAINING PAD IS ON SCREEN
+//==============================================================================
+
+/* #define CMDNAME IF_ROOM_CONTAINING_PAD_IS_ON_SCREEN */
+#define CMDNAME IFRoomWithPadIsOnScreen
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is the room containing PAD being rendered on screen?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Only checks if room is being rendered, not if Bond can see inside
+*             room
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        u16       pad_id = CharArrayTo16(ai->val,0);
+        if (check_if_room_for_preset_loaded(ChrEntityp, pad_id))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD IS TARGETED BY BOND
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_IS_TARGETED_BY_BOND */
+#define CMDNAME IFImTargetedByBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond looking/aiming at me?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Also checks if player's cross-hair is aiming at guard
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (sub_GAME_7F0333F8(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD SHOT FROM BOND MISSED
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_SHOT_FROM_BOND_MISSED */
+#define CMDNAME IFBondMissedMe
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did Bond's shot miss/land near me?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Command will sometimes Go to LABEL if guard was shot - use
+*             IF_GUARD_WAS_SHOT_OR_SEEN_WITHIN_LAST_10_SECS instead to check if
+*             guard was shot recently (more consistent)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrIfNearMiss(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD COUNTER CLOCKWISE DIRECTION TO BOND LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_COUNTER_CLOCKWISE_DIRECTION_TO_BOND_LESS_THAN */
+#define CMDNAME IFMyAngleToBondLessThan
+
+// Alternative Names?
+// aiIfTargetInFovLeft or aiIfBondOutOfFov
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Less Than ANGLE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      ANGLE: 0 - 255 Unsigned Integer
+* @exception: This is RAW byte command, use either Deg or Rad Variant
+*******************************************************************************/
+
+#define PARAMS BYTE(ANGLE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     rad = chrGetAngleToBond(ChrEntityp);
+        if (ByteToRadian((ai->val[0])) > rad)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Less Than DEG?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DEG: Degrees
+*              00: Never TRUE, angle is always above 0
+*              90: Bond must be within my 9-to-12 o'clock
+*             180: Bond must be on my left-side 6-to-12 o'clock
+*             270: Bond must be within my 3-to-12 o'clock
+*             360: Always TRUE - angle is always Less Than 360
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleToBondLessThanDeg,
+                  (DEG2BYTE(DEG), GOTOLABEL),
+                  (DEG, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Less Than RAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param RAD: Radians
+*              00: Never TRUE, angle is always above 0
+*              PI: Bond must be on my left-side 6-to-12 o'clock
+*             TAU: Always TRUE - angle is always Less Than TAU
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleToBondLessThanRad,
+                  (RAD2BYTE(RAD), GOTOLABEL),
+                  (RAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD COUNTER CLOCKWISE DIRECTION TO BOND GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_COUNTER_CLOCKWISE_DIRECTION_TO_BOND_GREATER_THAN */
+#define CMDNAME IFMyAngleToBondGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Greater Than ANGLE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      ANGLE: 0 - 255 Unsigned Integer
+* @exception: This is RAW byte command, use either Deg or Rad Variant
+*******************************************************************************/
+
+#define PARAMS BYTE(ANGLE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     rad = chrGetAngleToBond(ChrEntityp);
+        if (ByteToRadian((ai->val[0])) < rad)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Greater Than DEG?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DEG: Degrees
+*              00: Always TRUE, angle is always above 0
+*              90: Bond must be within my 12-to-9 o'clock
+*             180: Bond must be on my right-side 12-to-6 o'clock
+*             270: Bond must be within my 12-to-3 o'clock
+*             360: Never TRUE - angle is always Less Than 360
+******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleToBondGreaterThanDeg,
+                  (DEG2BYTE(DEG), GOTOLABEL),
+                  (DEG, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle to Bond Greater Than RAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param RAD: Radians
+*              00: Always TRUE, angle is always above 0
+*              PI: Bond must be on my right-side 6-to-12 o'clock
+*             TAU: Never TRUE - angle is always Less Than TAU
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleToBondGreaterThanRad,
+                  (RAD2BYTE(RAD), GOTOLABEL),
+                  (RAD, GOTOLABEL))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD COUNTER CLOCKWISE DIRECTION FROM BOND LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_COUNTER_CLOCKWISE_DIRECTION_FROM_BOND_LESS_THAN */
+#define CMDNAME IFMyAngleFromBondLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Less Than ANGLE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      ANGLE: 0 - 255 Unsigned Integer
+* @exception: This is RAW byte command, use either Deg or Rad Variant
+*******************************************************************************/
+#define PARAMS BYTE(ANGLE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     rad = chrGetAngleFromBond(ChrEntityp);
+        if (ByteToRadian((ai->val[0])) > rad)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Less Than DEG?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DEG: Degrees
+*              00: Never TRUE, angle is always above 0
+*              90: I must be within Bond's 9-to-12 o'clock
+*             180: I must be on Bond's left-side 6-to-12 o'clock
+*             270: I must be within Bond's 3-to-12 o'clock
+*             360: Always TRUE - angle is always Less Than 360
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleFromBondLessThanDeg,
+                  (DEG2BYTE(DEG), GOTOLABEL),
+                  (DEG, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Less Than RAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param RAD: Radians
+*              00: Never TRUE, angle is always above 0
+*              PI: Bond must be on my left-side 6-to-12 o'clock
+*             TAU: Always TRUE - angle is always Less Than TAU
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleFromBondLessThanRad,
+                  (RAD2BYTE(ANGLE), GOTOLABEL),
+                  (ANGLE, GOTOLABEL))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD COUNTER CLOCKWISE ANGLE FROM BOND GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_COUNTER_CLOCKWISE_DIRECTION_FROM_BOND_GREATER_THAN */
+#define CMDNAME IFMyAngleFromBondGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Greater Than ANGLE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      ANGLE: 0 - 255 Unsigned Integer
+* @exception: This is RAW byte command, use either Deg or Rad Variant
+*******************************************************************************/
+#define PARAMS BYTE(ANGLE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     rad = chrGetAngleFromBond(ChrEntityp);
+        if (ByteToRadian((ai->val[0])) < rad)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Greater Than DEG?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DEG: Degrees
+*              00: Always TRUE, angle is always above 0
+*              90: I must be within Bond's 12-to-9 o'clock
+*             180: I must be on Bond's right-side 12-to-6 o'clock
+*             270: I must be within Bond's 12-to-3 o'clock
+*             360: Never TRUE - angle is always Less Than 360
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleFromBondGreaterThanDeg,
+                  (DEG2BYTE(DEG), GOTOLABEL),
+                  (DEG, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my counter-clockwise angle from Bond Greater Than RAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param RAD: Radians
+*              00: Always TRUE, angle is always above 0
+*              PI: I must be on Bond's right-side 12-to-6 o'clock
+*             TAU: Never TRUE - angle is always Less Than TAU
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  IFMyAngleFromBondGreaterThanRad,
+                  (RAD2BYTE(ANGLE), GOTOLABEL),
+                  (ANGLE, GOTOLABEL))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD DISTANCE TO BOND LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_DISTANCE_TO_BOND_LESS_THAN */
+#define CMDNAME IFMyDistanceToBondLessThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to Bond Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+*******************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai       = AiListp + Offset;
+        f32       distance = CharArrayTo16(ai->val,0) * 10.0f;
+        if (distance > chrGetDistanceToBond(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to Bond Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to bond
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToBondLessThanMeter,
+                    ((u16)(DISTANCE * 10), GOTOLABEL),
+                    (DISTANCE, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD DISTANCE TO BOND GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_DISTANCE_TO_BOND_GREATER_THAN */
+#define CMDNAME IFMyDistanceToBondGreaterThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to Bond Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+*******************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai       = AiListp + Offset;
+        f32       distance = CharArrayTo16(ai->val,0) * 10.0f;
+        if (distance < chrGetDistanceToBond(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My distance to Bond Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to Bond
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToBondGreaterThanMeter,
+                    ((u16)(DISTANCE * 10), GOTOLABEL),
+                    (DISTANCE, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR DISTANCE TO PAD LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_DISTANCE_TO_PAD_LESS_THAN */
+#define CMDNAME IFChrDistanceToPadLessThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/Chr distance to PAD Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), DBYTE(DISTANCE), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai     = AiListp + Offset;
+        ChrRecord *chr    = chrFindById(ChrEntityp, ai->val[0]);
+        u16        padnum = CharArrayTo16(ai->val,3);
+        f32        value  = CharArrayTo16(ai->val,1) * 10.0f;
+        if (chr && (value > chrGetDistanceToPad(chr, padnum)))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[5]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToPadLessThanDecimeter,
+                    (CHR_SELF, (DISTANCE), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/Chr distance to PAD Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to pad
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                    IFChrDistanceToPadLessThanMeter,
+                    (CHR_NUM, (u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (CHR_NUM, DISTANCE, PAD, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToPadLessThanMeter,
+                    (CHR_SELF, (u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR DISTANCE TO PAD GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_DISTANCE_TO_PAD_GREATER_THAN */
+#define CMDNAME IFChrDistanceToPadGreaterThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/Chr distance to PAD Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), DBYTE(DISTANCE), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai     = AiListp + Offset;
+        ChrRecord *chr    = chrFindById(ChrEntityp, ai->val[0]);
+        u16        padnum = CharArrayTo16(ai->val,3);
+        f32        value  = CharArrayTo16(ai->val,1) * 10.0f;
+        if (chr && (value < chrGetDistanceToPad(chr, padnum)))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[5]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToPadGreaterThanDecimeter,
+                    (CHR_SELF, (DISTANCE), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/Chr distance to PAD Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to pad
+* @param      CHR_NUM: ID of Chr (0-255)
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFChrDistanceToPadGreaterThanMeter,
+                    (CHR_NUM, (u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (CHR_NUM, DISTANCE, PAD, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToPadGreaterThanMeter,
+                    (CHR_SELF, (u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD DISTANCE TO CHR LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_DISTANCE_TO_CHR_LESS_THAN */
+#define CMDNAME IFMyDistanceToChrLessThanDecimeter

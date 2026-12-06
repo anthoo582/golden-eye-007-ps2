@@ -1,0 +1,99 @@
+/* ****************************************************************************
+            //#Format Of Command Builder:
+//---G
+
+
+    Each AI command uses a series of defines, and each define MUST be used.
+        #define CMDNAME     COMMAND_NAME
+
+        #define DESCRIPTION \
+        / *
+          *  Description  *See Documentation*
+          * /
+
+        #define PARAMS BYTE(FirstParam), BYTE(secondParam)
+
+        _AI_CMD(
+            {
+                Code           //Put Code here (newlines supported within {})
+            })
+
+    Each command is responsible for undefining its own macros
+
+    You may define up to 8 unsigned parameters.
+    Parameter Types:    BYTE(NAME) Most parameters are single bytes
+                        DBYTE(NAME) Most Floats are 2 bytes
+                        TBYTE(NAME) Some times are 3 bytes
+                        QBYTE(NAME) Most bit masks are 4 bytes
+
+    Code:   inline comments / / are NOT allowed.
+
+
+    _AI_CMD_POLYMORPH(
+        Commands before base command, // (Do NOT separate by comma)
+        POLYMORPH NAME,
+        (CMD PARAM NAMES OR VALUES),
+        (POLY PARAM NAMES))
+
+    Parameter Types: N/A - Polymorphs are Non-Typed.
+
+    CMD PARAMS: These MUST follow the same order as the base command.
+                Params not included in Polymorph must have a value.
+
+    POLY PARAMS: Parameters for Polymorph.
+
+    Polymorph example:
+                    _AI_CMD_POLYMORPH(,
+                                        Poly,
+                                        (CHR_SELF,3,LABEL),
+                                        (LABEL)
+                                        )
+
+    Explanation:    Cmd takes CHR_ID, NUM, LABEL
+                    Poly Takes LABEL
+                    CHR_ID and NUM must have values
+
+    //##HACKS:
+        //###Extending Polymorph child commands:
+            Extra Commands after CMDNAME can be added to the 3rd Parameter
+            after (CMD PARAMS)
+                e.g. ...LOOP, (GOTOLABEL) SLEEP() GOTO_FIRST(GOTOLABEL),...
+                    Where (GOTOLABEL) is the param and
+                    SLEEP and GOTO_FIRST are extra commands.
+            See DO LOOP and RANDOM_GENERATE_LESS_THAN
+
+    //##Documentation:
+    Description Format: Opening and closing / * * / MUST have 2 asterisks
+                        after/before slash.( / * * ... * * /)
+                        Important Notes are indicated by Exception tags.
+
+    Comments:           Ordinary comments NOT for output MUST NOT have
+                        2 asterisks after/before slash.
+
+    Inline Comments:    Inline comments that use / / ARE included in output
+                        If you do NOT want the comment included in output
+                        use multi-line comment tags.(/ * * /)
+                        HACK: To include an inline comment within a parameter
+                              of Command Builder or to otherwise break a
+                              single line use a multi-line comment tag with
+                              a new line inside, e.g. \ * \ n
+                                                      * /
+
+**************************************************************************** */
+/*Visual Studio syntax highlighter Assistant,
+(FIXED 20/02/2020) if problems occur break this asterisk! --> */
+#ifndef __GNUC__
+#include "juego/macros_preprocesador.h"
+#endif
+#include "comandos_ia/parte_02_aiExecute2.def"
+#include "comandos_ia/parte_03__AI_CMD.def"
+#include "comandos_ia/parte_04__AI_CMD.def"
+#include "comandos_ia/parte_05__AI_CMD.def"
+#include "comandos_ia/parte_06__AI_CMD.def"
+#include "comandos_ia/parte_07__AI_CMD.def"
+#include "comandos_ia/parte_08__AI_CMD.def"
+#include "comandos_ia/parte_09__AI_CMD.def"
+#include "comandos_ia/parte_10__AI_CMD.def"
+#include "comandos_ia/parte_11__AI_CMD.def"
+#include "comandos_ia/parte_12__AI_CMD.def"
+#include "comandos_ia/parte_13__AI_CMD.def"

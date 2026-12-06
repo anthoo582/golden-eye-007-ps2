@@ -1,0 +1,630 @@
+
+Gfx *skyRender(Gfx *gdl)
+{
+    coord3d sp6a4;
+    coord3d sp698;
+    coord3d sp68c;
+    coord3d sp680;
+    coord3d sp674;
+    coord3d sp668;
+    coord3d sp65c;
+    coord3d sp650;
+    coord3d sp644;
+    coord3d sp638;
+    coord3d sp62c;
+    coord3d sp620;
+    coord3d sp614;
+    coord3d sp608;
+    coord3d sp5fc;
+    coord3d sp5f0;
+    coord3d sp5e4;
+    coord3d sp5d8;
+    coord3d sp5cc;
+    coord3d sp5c0;
+    coord3d sp5b4;
+    coord3d sp5a8;
+    coord3d sp59c;
+    coord3d sp590;
+    f32 sp58c;
+    f32 sp588;
+    f32 sp584;
+    f32 sp580;
+    f32 sp57c;
+    f32 sp578;
+    f32 sp574;
+    f32 sp570;
+    f32 sp56c;
+    f32 sp568;
+    f32 sp564;
+    f32 sp560;
+    f32 sp55c;
+    f32 sp558;
+    f32 sp554;
+    f32 sp550;
+    f32 sp54c;
+    f32 sp548;
+    s32 s1;
+    s32 j;
+    s32 k;
+    s32 sp538;
+    s32 sp534;
+    s32 sp530;
+    s32 sp52c;
+    SkyRelated18 sp4b4[5];
+    SkyRelated18 sp43c[5];
+    f32 tmp;
+    f32 scale;
+    bool sp430;
+    struct CurrentEnvironmentRecord *env;
+
+    scale = get_room_data_float1() / 30.0f;
+    sp430 = FALSE;
+    env = fogGetCurrentEnvironmentp();
+
+    if (!fogGetCurrentEnvironmentp()->Clouds)
+    {
+        if (getPlayerCount() == 1)
+        {
+            gDPSetCycleType(gdl++, G_CYC_FILL);
+
+            gdl = viSetFillColor(gdl, env->Red, env->Green, env->Blue);
+
+            gDPFillRectangle(gdl++, viGetViewLeft(), viGetViewTop(),
+                    viGetViewLeft() + viGetViewWidth() - 1,
+                    viGetViewTop() + viGetViewHeight() - 1);
+
+            gDPPipeSync(gdl++);
+            return gdl;
+        }
+
+        gDPPipeSync(gdl++);
+        gDPSetCycleType(gdl++, G_CYC_FILL);
+
+        gDPSetRenderMode(gdl++, G_RM_NOOP, G_RM_NOOP2);
+
+        gDPFillRectangle(gdl++,
+                g_CurrentPlayer->viewleft, g_CurrentPlayer->viewtop,
+                (g_CurrentPlayer->viewleft + g_CurrentPlayer->viewx) - 1,
+                (g_CurrentPlayer->viewtop + g_CurrentPlayer->viewy) - 1);
+
+        gDPPipeSync(gdl++);
+        return gdl;
+    }
+
+    gdl = viSetFillColor(gdl, env->Red, env->Green, env->Blue);
+
+    if (&sp6a4);
+
+    skyGetWorldPosFromScreenPos(0.0f, 0.0f, &sp6a4);
+    skyGetWorldPosFromScreenPos(getPlayer_c_screenwidth() - 0.1f, 0.0f, &sp698);
+    skyGetWorldPosFromScreenPos(0.0f, getPlayer_c_screenheight() - 0.1f, &sp68c);
+    skyGetWorldPosFromScreenPos(getPlayer_c_screenwidth() - 0.1f, getPlayer_c_screenheight() - 0.1f, &sp680);
+
+    sp538 = skyIsScreenCornerInSky(&sp6a4, &sp644, &sp58c);
+    sp534 = skyIsScreenCornerInSky(&sp698, &sp638, &sp588);
+    sp530 = skyIsScreenCornerInSky(&sp68c, &sp62c, &sp584);
+    sp52c = skyIsScreenCornerInSky(&sp680, &sp620, &sp580);
+
+    skyIsCornerInWater(&sp6a4, &sp5e4, &sp56c);
+    skyIsCornerInWater(&sp698, &sp5d8, &sp568);
+    skyIsCornerInWater(&sp68c, &sp5cc, &sp564);
+    skyIsCornerInWater(&sp680, &sp5c0, &sp560);
+
+    if (sp538 != sp530)
+    {
+        sp54c = getPlayer_c_screentop() + getPlayer_c_screenheight() * (sp6a4.f[1] / (sp6a4.f[1] - sp68c.f[1]));
+
+        skyGetWorldPosFromScreenPos(0.0f, sp54c, &sp65c);
+        skyCalculateEdgeVertex(&sp6a4, &sp68c, &sp65c);
+        skyIsScreenCornerInSky(&sp65c, &sp5fc, &sp574);
+        skyIsCornerInWater(&sp65c, &sp59c, &sp554);
+    }
+    else
+    {
+        sp54c = 0.0f;
+    }
+
+    if (sp534 != sp52c)
+    {
+        sp548 = getPlayer_c_screentop() + getPlayer_c_screenheight() * (sp698.f[1] / (sp698.f[1] - sp680.f[1]));
+
+        skyGetWorldPosFromScreenPos(getPlayer_c_screenwidth() - 0.1f, sp548, &sp650);
+        skyCalculateEdgeVertex(&sp698, &sp680, &sp650);
+        skyIsScreenCornerInSky(&sp650, &sp5f0, &sp570);
+        skyIsCornerInWater(&sp650, &sp590, &sp550);
+    }
+    else
+    {
+        sp548 = 0.0f;
+    }
+
+    if (sp538 != sp534)
+    {
+        skyGetWorldPosFromScreenPos(getPlayer_c_screenleft() + getPlayer_c_screenwidth() * (sp6a4.f[1] / (sp6a4.f[1] - sp698.f[1])), 0.0f, &sp674);
+        skyCalculateEdgeVertex(&sp6a4, &sp698, &sp674);
+        skyIsScreenCornerInSky(&sp674, &sp614, &sp57c);
+        skyIsCornerInWater(&sp674, &sp5b4, &sp55c);
+    }
+
+    if (sp530 != sp52c)
+    {
+        tmp = getPlayer_c_screenleft() + getPlayer_c_screenwidth() * (sp68c.f[1] / (sp68c.f[1] - sp680.f[1]));
+
+        skyGetWorldPosFromScreenPos(tmp, getPlayer_c_screenheight() - 0.1f, &sp668);
+        skyCalculateEdgeVertex(&sp68c, &sp680, &sp668);
+        skyIsScreenCornerInSky(&sp668, &sp608, &sp578);
+        skyIsCornerInWater(&sp668, &sp5a8, &sp558);
+    }
+
+    switch ((sp538 << 3) | (sp534 << 2) | (sp530 << 1) | sp52c)
+    {
+        case 15:
+            s1 = 0;
+            break;
+
+        case 0:
+            s1 = 4;
+            sp43c[0].unk00 = sp5e4.f[0] * scale;
+            sp43c[0].unk04 = sp5e4.f[1] * scale;
+            sp43c[0].unk08 = sp5e4.f[2] * scale;
+            sp43c[1].unk00 = sp5d8.f[0] * scale;
+            sp43c[1].unk04 = sp5d8.f[1] * scale;
+            sp43c[1].unk08 = sp5d8.f[2] * scale;
+            sp43c[2].unk00 = sp5cc.f[0] * scale;
+            sp43c[2].unk04 = sp5cc.f[1] * scale;
+            sp43c[2].unk08 = sp5cc.f[2] * scale;
+            sp43c[3].unk00 = sp5c0.f[0] * scale;
+            sp43c[3].unk04 = sp5c0.f[1] * scale;
+            sp43c[3].unk08 = sp5c0.f[2] * scale;
+            sp43c[0].unk0c = sp5e4.f[0];
+            sp43c[0].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5d8.f[0];
+            sp43c[1].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5cc.f[0];
+            sp43c[2].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp5c0.f[0];
+            sp43c[3].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp56c);
+            skyChooseWaterVtxColour(&sp43c[1], sp568);
+            skyChooseWaterVtxColour(&sp43c[2], sp564);
+            skyChooseWaterVtxColour(&sp43c[3], sp560);
+            break;
+
+        case 3:
+            s1 = 4;
+            sp43c[0].unk00 = sp5e4.f[0] * scale;
+            sp43c[0].unk04 = sp5e4.f[1] * scale;
+            sp43c[0].unk08 = sp5e4.f[2] * scale;
+            sp43c[1].unk00 = sp5d8.f[0] * scale;
+            sp43c[1].unk04 = sp5d8.f[1] * scale;
+            sp43c[1].unk08 = sp5d8.f[2] * scale;
+            sp43c[2].unk00 = sp59c.f[0] * scale;
+            sp43c[2].unk04 = sp59c.f[1] * scale;
+            sp43c[2].unk08 = sp59c.f[2] * scale;
+            sp43c[3].unk00 = sp590.f[0] * scale;
+            sp43c[3].unk04 = sp590.f[1] * scale;
+            sp43c[3].unk08 = sp590.f[2] * scale;
+            sp43c[0].unk0c = sp5e4.f[0];
+            sp43c[0].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5d8.f[0];
+            sp43c[1].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp59c.f[0];
+            sp43c[2].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp590.f[0];
+            sp43c[3].unk10 = sp590.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp56c);
+            skyChooseWaterVtxColour(&sp43c[1], sp568);
+            skyChooseWaterVtxColour(&sp43c[2], sp554);
+            skyChooseWaterVtxColour(&sp43c[3], sp550);
+            break;
+
+        case 12:
+            s1 = 4;
+            sp430 = TRUE;
+            sp43c[0].unk00 = sp5c0.f[0] * scale;
+            sp43c[0].unk04 = sp5c0.f[1] * scale;
+            sp43c[0].unk08 = sp5c0.f[2] * scale;
+            sp43c[1].unk00 = sp5cc.f[0] * scale;
+            sp43c[1].unk04 = sp5cc.f[1] * scale;
+            sp43c[1].unk08 = sp5cc.f[2] * scale;
+            sp43c[2].unk00 = sp590.f[0] * scale;
+            sp43c[2].unk04 = sp590.f[1] * scale;
+            sp43c[2].unk08 = sp590.f[2] * scale;
+            sp43c[3].unk00 = sp59c.f[0] * scale;
+            sp43c[3].unk04 = sp59c.f[1] * scale;
+            sp43c[3].unk08 = sp59c.f[2] * scale;
+            sp43c[0].unk0c = sp5c0.f[0];
+            sp43c[0].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5cc.f[0];
+            sp43c[1].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp590.f[0];
+            sp43c[2].unk10 = sp590.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp59c.f[0];
+            sp43c[3].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp560);
+            skyChooseWaterVtxColour(&sp43c[1], sp564);
+            skyChooseWaterVtxColour(&sp43c[2], sp550);
+            skyChooseWaterVtxColour(&sp43c[3], sp554);
+            break;
+
+        case 10:
+            s1 = 4;
+            sp43c[0].unk00 = sp5d8.f[0] * scale;
+            sp43c[0].unk04 = sp5d8.f[1] * scale;
+            sp43c[0].unk08 = sp5d8.f[2] * scale;
+            sp43c[1].unk00 = sp5c0.f[0] * scale;
+            sp43c[1].unk04 = sp5c0.f[1] * scale;
+            sp43c[1].unk08 = sp5c0.f[2] * scale;
+            sp43c[2].unk00 = sp5b4.f[0] * scale;
+            sp43c[2].unk04 = sp5b4.f[1] * scale;
+            sp43c[2].unk08 = sp5b4.f[2] * scale;
+            sp43c[3].unk00 = sp5a8.f[0] * scale;
+            sp43c[3].unk04 = sp5a8.f[1] * scale;
+            sp43c[3].unk08 = sp5a8.f[2] * scale;
+            sp43c[0].unk0c = sp5d8.f[0];
+            sp43c[0].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5c0.f[0];
+            sp43c[1].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5b4.f[0];
+            sp43c[2].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp5a8.f[0];
+            sp43c[3].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp568);
+            skyChooseWaterVtxColour(&sp43c[1], sp560);
+            skyChooseWaterVtxColour(&sp43c[2], sp55c);
+            skyChooseWaterVtxColour(&sp43c[3], sp558);
+            break;
+
+        case 5:
+            s1 = 4;
+            sp43c[0].unk00 = sp5cc.f[0] * scale;
+            sp43c[0].unk04 = sp5cc.f[1] * scale;
+            sp43c[0].unk08 = sp5cc.f[2] * scale;
+            sp43c[1].unk00 = sp5e4.f[0] * scale;
+            sp43c[1].unk04 = sp5e4.f[1] * scale;
+            sp43c[1].unk08 = sp5e4.f[2] * scale;
+            sp43c[2].unk00 = sp5a8.f[0] * scale;
+            sp43c[2].unk04 = sp5a8.f[1] * scale;
+            sp43c[2].unk08 = sp5a8.f[2] * scale;
+            sp43c[3].unk00 = sp5b4.f[0] * scale;
+            sp43c[3].unk04 = sp5b4.f[1] * scale;
+            sp43c[3].unk08 = sp5b4.f[2] * scale;
+            sp43c[0].unk0c = sp5cc.f[0];
+            sp43c[0].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5e4.f[0];
+            sp43c[1].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5a8.f[0];
+            sp43c[2].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp5b4.f[0];
+            sp43c[3].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp564);
+            skyChooseWaterVtxColour(&sp43c[1], sp56c);
+            skyChooseWaterVtxColour(&sp43c[2], sp558);
+            skyChooseWaterVtxColour(&sp43c[3], sp55c);
+            break;
+
+        case 14:
+            s1 = 3;
+            sp43c[0].unk00 = sp5c0.f[0] * scale;
+            sp43c[0].unk04 = sp5c0.f[1] * scale;
+            sp43c[0].unk08 = sp5c0.f[2] * scale;
+            sp43c[1].unk00 = sp5a8.f[0] * scale;
+            sp43c[1].unk04 = sp5a8.f[1] * scale;
+            sp43c[1].unk08 = sp5a8.f[2] * scale;
+            sp43c[2].unk00 = sp590.f[0] * scale;
+            sp43c[2].unk04 = sp590.f[1] * scale;
+            sp43c[2].unk08 = sp590.f[2] * scale;
+            sp43c[0].unk0c = sp5c0.f[0];
+            sp43c[0].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5a8.f[0];
+            sp43c[1].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp590.f[0];
+            sp43c[2].unk10 = sp590.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp560);
+            skyChooseWaterVtxColour(&sp43c[1], sp558);
+            skyChooseWaterVtxColour(&sp43c[2], sp550);
+            break;
+
+        case 13:
+            s1 = 3;
+            sp43c[0].unk00 = sp5cc.f[0] * scale;
+            sp43c[0].unk04 = sp5cc.f[1] * scale;
+            sp43c[0].unk08 = sp5cc.f[2] * scale;
+            sp43c[1].unk00 = sp59c.f[0] * scale;
+            sp43c[1].unk04 = sp59c.f[1] * scale;
+            sp43c[1].unk08 = sp59c.f[2] * scale;
+            sp43c[2].unk00 = sp5a8.f[0] * scale;
+            sp43c[2].unk04 = sp5a8.f[1] * scale;
+            sp43c[2].unk08 = sp5a8.f[2] * scale;
+            sp43c[0].unk0c = sp5cc.f[0];
+            sp43c[0].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp59c.f[0];
+            sp43c[1].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5a8.f[0];
+            sp43c[2].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp564);
+            skyChooseWaterVtxColour(&sp43c[1], sp554);
+            skyChooseWaterVtxColour(&sp43c[2], sp558);
+            break;
+
+        case 11:
+            s1 = 3;
+            sp43c[0].unk00 = sp5d8.f[0] * scale;
+            sp43c[0].unk04 = sp5d8.f[1] * scale;
+            sp43c[0].unk08 = sp5d8.f[2] * scale;
+            sp43c[1].unk00 = sp590.f[0] * scale;
+            sp43c[1].unk04 = sp590.f[1] * scale;
+            sp43c[1].unk08 = sp590.f[2] * scale;
+            sp43c[2].unk00 = sp5b4.f[0] * scale;
+            sp43c[2].unk04 = sp5b4.f[1] * scale;
+            sp43c[2].unk08 = sp5b4.f[2] * scale;
+            sp43c[0].unk0c = sp5d8.f[0];
+            sp43c[0].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp590.f[0];
+            sp43c[1].unk10 = sp590.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5b4.f[0];
+            sp43c[2].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp568);
+            skyChooseWaterVtxColour(&sp43c[1], sp550);
+            skyChooseWaterVtxColour(&sp43c[2], sp55c);
+            break;
+
+        case 7:
+            s1 = 3;
+            sp43c[0].unk00 = sp5e4.f[0] * scale;
+            sp43c[0].unk04 = sp5e4.f[1] * scale;
+            sp43c[0].unk08 = sp5e4.f[2] * scale;
+            sp43c[1].unk00 = sp5b4.f[0] * scale;
+            sp43c[1].unk04 = sp5b4.f[1] * scale;
+            sp43c[1].unk08 = sp5b4.f[2] * scale;
+            sp43c[2].unk00 = sp59c.f[0] * scale;
+            sp43c[2].unk04 = sp59c.f[1] * scale;
+            sp43c[2].unk08 = sp59c.f[2] * scale;
+            sp43c[0].unk0c = sp5e4.f[0];
+            sp43c[0].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5b4.f[0];
+            sp43c[1].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp59c.f[0];
+            sp43c[2].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp56c);
+            skyChooseWaterVtxColour(&sp43c[1], sp55c);
+            skyChooseWaterVtxColour(&sp43c[2], sp554);
+            break;
+
+        case 1:
+            s1 = 5;
+            sp43c[0].unk00 = sp5cc.f[0] * scale;
+            sp43c[0].unk04 = sp5cc.f[1] * scale;
+            sp43c[0].unk08 = sp5cc.f[2] * scale;
+            sp43c[1].unk00 = sp5e4.f[0] * scale;
+            sp43c[1].unk04 = sp5e4.f[1] * scale;
+            sp43c[1].unk08 = sp5e4.f[2] * scale;
+            sp43c[2].unk00 = sp5d8.f[0] * scale;
+            sp43c[2].unk04 = sp5d8.f[1] * scale;
+            sp43c[2].unk08 = sp5d8.f[2] * scale;
+            sp43c[3].unk00 = sp590.f[0] * scale;
+            sp43c[3].unk04 = sp590.f[1] * scale;
+            sp43c[3].unk08 = sp590.f[2] * scale;
+            sp43c[4].unk00 = sp5a8.f[0] * scale;
+            sp43c[4].unk04 = sp5a8.f[1] * scale;
+            sp43c[4].unk08 = sp5a8.f[2] * scale;
+            sp43c[0].unk0c = sp5cc.f[0];
+            sp43c[0].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5e4.f[0];
+            sp43c[1].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5d8.f[0];
+            sp43c[2].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp590.f[0];
+            sp43c[3].unk10 = sp590.f[2] + g_SkyCloudOffset;
+            sp43c[4].unk0c = sp5a8.f[0];
+            sp43c[4].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp564);
+            skyChooseWaterVtxColour(&sp43c[1], sp56c);
+            skyChooseWaterVtxColour(&sp43c[2], sp568);
+            skyChooseWaterVtxColour(&sp43c[3], sp550);
+            skyChooseWaterVtxColour(&sp43c[4], sp558);
+            break;
+
+        case 2:
+            s1 = 5;
+            sp43c[0].unk00 = sp5e4.f[0] * scale;
+            sp43c[0].unk04 = sp5e4.f[1] * scale;
+            sp43c[0].unk08 = sp5e4.f[2] * scale;
+            sp43c[1].unk00 = sp5d8.f[0] * scale;
+            sp43c[1].unk04 = sp5d8.f[1] * scale;
+            sp43c[1].unk08 = sp5d8.f[2] * scale;
+            sp43c[2].unk00 = sp5c0.f[0] * scale;
+            sp43c[2].unk04 = sp5c0.f[1] * scale;
+            sp43c[2].unk08 = sp5c0.f[2] * scale;
+            sp43c[3].unk00 = sp5a8.f[0] * scale;
+            sp43c[3].unk04 = sp5a8.f[1] * scale;
+            sp43c[3].unk08 = sp5a8.f[2] * scale;
+            sp43c[4].unk00 = sp59c.f[0] * scale;
+            sp43c[4].unk04 = sp59c.f[1] * scale;
+            sp43c[4].unk08 = sp59c.f[2] * scale;
+            sp43c[0].unk0c = sp5e4.f[0];
+            sp43c[0].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5d8.f[0];
+            sp43c[1].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5c0.f[0];
+            sp43c[2].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp5a8.f[0];
+            sp43c[3].unk10 = sp5a8.f[2] + g_SkyCloudOffset;
+            sp43c[4].unk0c = sp59c.f[0];
+            sp43c[4].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp56c);
+            skyChooseWaterVtxColour(&sp43c[1], sp568);
+            skyChooseWaterVtxColour(&sp43c[2], sp560);
+            skyChooseWaterVtxColour(&sp43c[3], sp558);
+            skyChooseWaterVtxColour(&sp43c[4], sp554);
+            break;
+
+        case 4:
+            s1 = 5;
+            sp43c[0].unk00 = sp5c0.f[0] * scale;
+            sp43c[0].unk04 = sp5c0.f[1] * scale;
+            sp43c[0].unk08 = sp5c0.f[2] * scale;
+            sp43c[1].unk00 = sp5cc.f[0] * scale;
+            sp43c[1].unk04 = sp5cc.f[1] * scale;
+            sp43c[1].unk08 = sp5cc.f[2] * scale;
+            sp43c[2].unk00 = sp5e4.f[0] * scale;
+            sp43c[2].unk04 = sp5e4.f[1] * scale;
+            sp43c[2].unk08 = sp5e4.f[2] * scale;
+            sp43c[3].unk00 = sp5b4.f[0] * scale;
+            sp43c[3].unk04 = sp5b4.f[1] * scale;
+            sp43c[3].unk08 = sp5b4.f[2] * scale;
+            sp43c[4].unk00 = sp590.f[0] * scale;
+            sp43c[4].unk04 = sp590.f[1] * scale;
+            sp43c[4].unk08 = sp590.f[2] * scale;
+            sp43c[0].unk0c = sp5c0.f[0];
+            sp43c[0].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5cc.f[0];
+            sp43c[1].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5e4.f[0];
+            sp43c[2].unk10 = sp5e4.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp5b4.f[0];
+            sp43c[3].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+            sp43c[4].unk0c = sp590.f[0];
+            sp43c[4].unk10 = sp590.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp560);
+            skyChooseWaterVtxColour(&sp43c[1], sp564);
+            skyChooseWaterVtxColour(&sp43c[2], sp56c);
+            skyChooseWaterVtxColour(&sp43c[3], sp55c);
+            skyChooseWaterVtxColour(&sp43c[4], sp550);
+            break;
+
+        case 8:
+            s1 = 5;
+            sp43c[0].unk00 = sp5d8.f[0] * scale;
+            sp43c[0].unk04 = sp5d8.f[1] * scale;
+            sp43c[0].unk08 = sp5d8.f[2] * scale;
+            sp43c[1].unk00 = sp5c0.f[0] * scale;
+            sp43c[1].unk04 = sp5c0.f[1] * scale;
+            sp43c[1].unk08 = sp5c0.f[2] * scale;
+            sp43c[2].unk00 = sp5cc.f[0] * scale;
+            sp43c[2].unk04 = sp5cc.f[1] * scale;
+            sp43c[2].unk08 = sp5cc.f[2] * scale;
+            sp43c[3].unk00 = sp59c.f[0] * scale;
+            sp43c[3].unk04 = sp59c.f[1] * scale;
+            sp43c[3].unk08 = sp59c.f[2] * scale;
+            sp43c[4].unk00 = sp5b4.f[0] * scale;
+            sp43c[4].unk04 = sp5b4.f[1] * scale;
+            sp43c[4].unk08 = sp5b4.f[2] * scale;
+            sp43c[0].unk0c = sp5d8.f[0];
+            sp43c[0].unk10 = sp5d8.f[2] + g_SkyCloudOffset;
+            sp43c[1].unk0c = sp5c0.f[0];
+            sp43c[1].unk10 = sp5c0.f[2] + g_SkyCloudOffset;
+            sp43c[2].unk0c = sp5cc.f[0];
+            sp43c[2].unk10 = sp5cc.f[2] + g_SkyCloudOffset;
+            sp43c[3].unk0c = sp59c.f[0];
+            sp43c[3].unk10 = sp59c.f[2] + g_SkyCloudOffset;
+            sp43c[4].unk0c = sp5b4.f[0];
+            sp43c[4].unk10 = sp5b4.f[2] + g_SkyCloudOffset;
+
+            skyChooseWaterVtxColour(&sp43c[0], sp568);
+            skyChooseWaterVtxColour(&sp43c[1], sp560);
+            skyChooseWaterVtxColour(&sp43c[2], sp564);
+            skyChooseWaterVtxColour(&sp43c[3], sp554);
+            skyChooseWaterVtxColour(&sp43c[4], sp55c);
+            break;
+
+        default:
+            return gdl;
+    }
+
+    if (s1 > 0)
+    {
+        Mtxf sp3cc;
+        Mtxf sp38c;
+        SkyRelated38 sp274[5];
+        s32 i;
+        s32 unused[3];
+
+        matrix_4x4_multiply(currentPlayerGetProjectionMatrixF(), camGetWorldToScreenMtxf(), &sp3cc);
+        guScaleF(dword_CODE_bss_80079E98.m, 1.0f / scale, 1.0f / scale, 1.0f / scale);
+        matrix_4x4_multiply(&sp3cc, &dword_CODE_bss_80079E98, &sp38c);
+
+        for (i = 0; i < s1; i++)
+        {
+            sub_GAME_7F097388(&sp43c[i], &sp38c, 130, 65535.0f, 65535.0f, &sp274[i]);
+
+            sp274[i].unk28 = skyClamp(sp274[i].unk28, getPlayer_c_screenleft() * 4.0f, (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f);
+            sp274[i].unk2c = skyClamp(sp274[i].unk2c, getPlayer_c_screentop() * 4.0f, (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - 1.0f);
+
+            if (sp274[i].unk2c > getPlayer_c_screentop() * 4.0f + 4.0f
+                    && sp274[i].unk2c < (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - 4.0f)
+            {
+                sp274[i].unk2c -= 4.0f;
+            }
+        }
+
+        if (!fogGetCurrentEnvironmentp()->IsWater)
+        {
+            f32 f14 = 1279.0f;
+            f32 f2 = 0.0f;
+            f32 f16 = 959.0f;
+            f32 f12 = 0.0f;
+
+            for (j = 0; j < s1; j++)
+            {
+                if (sp274[j].unk28 < f14) { f14 = sp274[j].unk28; }
+                if (sp274[j].unk28 > f2) { f2 = sp274[j].unk28; }
+
+                if (sp274[j].unk2c < f16) { f16 = sp274[j].unk2c; }
+                if (sp274[j].unk2c > f12) { f12 = sp274[j].unk2c; }
+            }
+
+            gDPPipeSync(gdl++);
+            gDPSetCycleType(gdl++, G_CYC_FILL);
+            gDPSetRenderMode(gdl++, G_RM_NOOP, G_RM_NOOP2);
+            gDPSetTexturePersp(gdl++, G_TP_NONE);
+            gDPFillRectangle(gdl++, (s32)(f14 * 0.25f), (s32)(f16 * 0.25f), (s32)(f2 * 0.25f), (s32)(f12 * 0.25f));
+            gDPPipeSync(gdl++);
+            gDPSetTexturePersp(gdl++, G_TP_PERSP);
+        }
+        else
+        {
+            gDPPipeSync(gdl++);
+
+            texSelect(&gdl, &skywaterimages[fogGetCurrentEnvironmentp()->WaterImageId], 1, 0, 2);
+            gdl = sub_GAME_7F09343C(gdl, 0); // ???
+            gDPSetRenderMode(gdl++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
+
+            if (s1 == 4)
+            {
+                gdl = skyRenderTri(gdl, &sp274[0], &sp274[1], &sp274[3], 130.0f, TRUE);
+
+                if (sp430)
+                {
+                    sp274[0].unk2c++;
+                    sp274[1].unk2c++;
+                    sp274[2].unk2c++;
+                    sp274[3].unk2c++;
+                }
+
+                gdl = skyRenderTri(gdl, &sp274[3], &sp274[2], &sp274[0], 130.0f, TRUE);
+            }
+            else if (s1 == 5)
+            {
+                gdl = skyRenderTri(gdl, &sp274[0], &sp274[1], &sp274[2], 130.0f, TRUE);
+                gdl = skyRenderTri(gdl, &sp274[0], &sp274[2], &sp274[3], 130.0f, TRUE);
+                gdl = skyRenderTri(gdl, &sp274[0], &sp274[3], &sp274[4], 130.0f, TRUE);
+            }
+            else if (s1 == 3)
+            {
+                gdl = skyRenderTri(gdl, &sp274[0], &sp274[1], &sp274[2], 130.0f, TRUE);
+            }
+        }
+    }

@@ -1,0 +1,996 @@
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If I have been hit less than HIT_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      HIT_NUM: Unsigned Integer to test against numarghs
+* @exception: Hits count even if guard is invincible
+*******************************************************************************/
+
+#define PARAMS BYTE(HIT_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > chrGetNumArghs(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HITS GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HITS_GREATER_THAN */
+#define CMDNAME IFMyNumArghsGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If I have been Hit Greater Than HIT_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      HIT_NUM: Unsigned Integer to test against numarghs
+* @exception: Hits count even if guard is invincible
+*******************************************************************************/
+
+#define PARAMS BYTE(HIT_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < chrGetNumArghs(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HITS MISSED LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HITS_MISSED_LESS_THAN */
+#define CMDNAME IFMyNumCloseArghsLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's shots missed/landed near me less than MISSED_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      MISSED_NUM: Unsigned Integer to test against numclosearghs
+*******************************************************************************/
+
+#define PARAMS BYTE(MISSED_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > chrGetNumCloseArghs(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HITS MISSED GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HITS_MISSED_GREATER_THAN */
+#define CMDNAME IFMyNumCloseArghsGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's shots missed/landed near me Greater Than MISSED_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      MISSED_NUM: Unsigned Integer to test against numclosearghs
+*******************************************************************************/
+
+#define PARAMS BYTE(MISSED_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < chrGetNumCloseArghs(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR HEALTH LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_HEALTH_LESS_THAN */
+#define CMDNAME IFChrHealthLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My/chrs health < HEALTH
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      CHR_NUM: ID of Chr (0-255)
+* @param      HEALTH (Default = 40 (4.0f))
+* @exception: HEALTH is unsigned, converted to float and compares difference
+*             between chr->maxdamage - chr->damage.
+*             Armour is tested
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(HEALTH), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai    = AiListp + Offset;
+        f32        value = (ai->val[1]) * 0.1f;
+        ChrRecord *chr   = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && ((chr->maxdamage - chr->damage) < value))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFChrHealthLessThanF,
+                    (CHR_NUM,(u8)(HEALTH*10), GOTOLABEL),
+                    (CHR_NUM,HEALTH,GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyHealthLessThan,
+                    (CHR_SELF,HEALTH, GOTOLABEL),
+                    (HEALTH, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyHealthLessThanF,
+                    (CHR_SELF, (u8)(HEALTH*10), GOTOLABEL),
+                    (HEALTH,GOTOLABEL))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR HEALTH GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_HEALTH_GREATER_THAN */
+#define CMDNAME IFChrHealthGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My/chrs health > HEALTH
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      CHR_NUM: ID of Chr (0-255)
+* @param      HEALTH (Default = 40 (4.0f))
+* @exception: HEALTH is unsigned, converted to float and compares difference
+*             between chr->maxdamage - chr->damage.
+*             Armour is tested
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(HEALTH), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai    = AiListp + Offset;
+        f32        value = (ai->val[1]) * 0.1f;
+        ChrRecord *chr   = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && ((chr->maxdamage - chr->damage) > value))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFChrHealthGreaterThanF,
+                    (CHR_NUM,(u8)(HEALTH*10), GOTOLABEL),
+                    (CHR_NUM,HEALTH,GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyHealthGreaterThan,
+                    (CHR_SELF,HEALTH, GOTOLABEL),
+                    (HEALTH, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFMyHealthGreaterThanF,
+                    (CHR_SELF, (u8)(HEALTH*10), GOTOLABEL),
+                    (HEALTH,GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR WAS DAMAGED SINCE LAST CHECK
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_WAS_DAMAGED_SINCE_LAST_CHECK */
+#define CMDNAME IFChrWasDamagedSinceLastCheck
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If chr has taken damage since last check
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Checks chr->chrflags if CHRFLAG_WAS_DAMAGED is set.
+*             If true, unset flag and Go to LABEL.
+*             CHRFLAG_WAS_DAMAGED is set if guard took damage (not invincible)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && (chr->chrflags & CHRFLAG_WAS_DAMAGED))
+        {
+            chr->chrflags &= ~CHRFLAG_WAS_DAMAGED;
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFIWasDamagedSinceLastCheck,
+                    (CHR_SELF, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND HEALTH LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_HEALTH_LESS_THAN */
+#define CMDNAME IFBondHealthLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's health < HEALTH
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      HEALTH u8 where 255 equal to 100% health
+* @exception: Does NOT check armour.
+*******************************************************************************/
+
+#define PARAMS BYTE(HEALTH), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     val = (ai->val[0]) / 255.0f;
+        if (val > currentPlayerGetHealth())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND HEALTH GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_HEALTH_GREATER_THAN */
+#define CMDNAME IFBondHealthGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's health > HEALTH
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      HEALTH u8 where 255 equal to 100% health
+* @exception: Does NOT check armour.
+*******************************************************************************/
+
+#define PARAMS BYTE(HEALTH), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        float     val = (ai->val[0]) / 255.0f;
+        if (val < currentPlayerGetHealth())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 1 SET
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_1_SET */
+#define CMDNAME SetMyMorale
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My Morale
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai      = AiListp + Offset;
+        ChrEntityp->morale = ai->val;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 1 ADD
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_1_ADD */
+#define CMDNAME AddToMyMorale
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Add To My Morale - Make me Happier
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+* @exception Anything above 255 is clamped to 255
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (255 - ai->val < ChrEntityp->morale)
+        {
+            ChrEntityp->morale = 255;
+        }
+        else
+        {
+            ChrEntityp->morale += ai->val;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 1 SUBTRACT
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_1_SUBTRACT */
+#define CMDNAME SubtractFromMyMorale
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Subtract from My Morale - Make me Sad
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+* @exception Anything below 0 is clamped to 0
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (ai->val > ChrEntityp->morale)
+        {
+            ChrEntityp->morale = 0;
+        }
+        else
+        {
+            ChrEntityp->morale -= ai->val;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LOCAL BYTE 1 LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_LOCAL_BYTE_1_LESS_THAN */
+#define CMDNAME IFMyMoraleLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My Morale Less Than
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > ChrEntityp->morale)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LOCAL BYTE 1 LESS THAN RANDOM SEED
+//==============================================================================
+
+/* #define CMDNAME IF_LOCAL_BYTE_1_LESS_THAN_RANDOM_SEED */
+#define CMDNAME IFMyMoraleLessThanRandom
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My Morale is Less Than My Random (Use SetRandom)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ChrEntityp->morale < ChrEntityp->random)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 2 SET
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_2_SET */
+#define CMDNAME SetMyAlertness
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My Morale
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai         = AiListp + Offset;
+        ChrEntityp->alertness = ai->val;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 2 ADD
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_2_ADD */
+#define CMDNAME AddToMyAlertness
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Add To My Alertness - Make me See Things
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+* @exception Anything above 255 is clamped to 255
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (255 - ai->val < ChrEntityp->alertness)
+        {
+            ChrEntityp->alertness = 255;
+        }
+        else
+        {
+            ChrEntityp->alertness += ai->val;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## LOCAL BYTE 2 SUBTRACT
+//==============================================================================
+
+/* #define CMDNAME LOCAL_BYTE_2_SUBTRACT */
+#define CMDNAME SubtractFromMyAlertness
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Subtract from My Morale - Make me Blind
+********************************************************************************
+* @param      CHRBYTE is a value 0 - 255
+* @exception Anything below 0 is clamped to 0
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (ai->val > ChrEntityp->alertness)
+        {
+            ChrEntityp->alertness = 0;
+        }
+        else
+        {
+            ChrEntityp->alertness -= ai->val;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LOCAL BYTE 2 LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_LOCAL_BYTE_2_LESS_THAN */
+#define CMDNAME IFMyAlertnessLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My Alertness is Less Than
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(CHRBYTE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > ChrEntityp->alertness)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LOCAL BYTE 2 LESS THAN RANDOM SEED
+//==============================================================================
+
+/* #define CMDNAME IF_LOCAL_BYTE_2_LESS_THAN_RANDOM_SEED */
+#define CMDNAME IFMyAlertnessLessThanRandom
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If My Morale is Less Than My Random (Use SetRandom)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ChrEntityp->alertness < ChrEntityp->random)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET HEARING SCALE
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_HEARING_SCALE */
+#define CMDNAME SetMyHearingScale
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My hearing scale - the higher the value, the further away I
+* can hear Bond's gunfire
+********************************************************************************
+* @param      HEARING_SCALE 0.0 - 32.0 (Default = 1.0f)
+* @exception: HEARING_SCALE is converted to float and divided by 1000 before setting
+*             to hearingscale
+*******************************************************************************/
+
+#define PARAMS DBYTE(HEARING_SCALE)
+
+_AI_CMD(
+    {
+        AIRecord *ai             = AiListp + Offset;
+        f32       distance       = CharArrayTo16(ai->val,0) / 1000.0f;
+        ChrEntityp->hearingscale = distance;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    SetMyHearingScaleF,
+                    ((u16)(HEARING_SCALE * 1000)),
+                    (HEARING_SCALE))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET VISION RANGE
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_VISION_RANGE */
+#define CMDNAME SetMyVisionRange
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My vision range - the smaller the value, the longer I
+* take to detect Bond with IFISeeBond.
+********************************************************************************
+* @param      VISION_RANGE 0-255 (Default = 100)
+* @exception: Sets to chr->visionrange.
+*             Does NOT affect firing distance
+*******************************************************************************/
+
+#define PARAMS BYTE(VISION_RANGE)
+
+_AI_CMD(
+    {
+        AIRecord *ai            = AiListp + Offset;
+        ChrEntityp->visionrange = (ai->val[0]);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET GRENADE PROBABILITY
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_GRENADE_PROBABILITY */
+#define CMDNAME SetMyGrenadeProbability
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My probability of lobbing a grenade  -  the higher the value, the
+* more likely I will throw one when asked (TRYThrowingGrenade).
+********************************************************************************
+* @exception: Sets to chr->grenadeprob - (Default = 0)
+*             The only way to make guards throw grenades is by using this
+*             command or assigning setup object 0x12 to chr
+*******************************************************************************/
+
+#define PARAMS BYTE(GRENADE_PROB)
+
+_AI_CMD(
+    {
+        AIRecord *ai            = AiListp + Offset;
+        ChrEntityp->grenadeprob = ai->val[0];
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET CHR NUM
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_CHR_NUM */
+#define CMDNAME SetMyChrNum
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My Chr Number, or ID, for calling me later. e.g. respawn or clone.
+********************************************************************************
+* @param CHR_NUM: Should be a unique Integer 0-240
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM)
+
+_AI_CMD(
+    {
+        AIRecord *ai       = AiListp + Offset;
+        ChrEntityp->chrnum = ai->val[0];
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET HEALTH TOTAL
+//==============================================================================
+
+/* #define CMDNAME GUARD_SET_HEALTH_TOTAL */
+#define CMDNAME SetMyHealthTotal
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set My total HEALTH - the higher the value, the more shots needed
+* to kill Me.
+********************************************************************************
+* @param      HEALTH: unsigned float (Default = 4.0) -1 will be set to 6553.5f
+* @exception: Sets to chr->maxdamage.
+*             HEALTH is converted to float and divided by 10 before setting to
+*             maxdamage.
+*             Will use 007 health modifier If difficulty mode 007 is active
+*******************************************************************************/
+
+#define PARAMS DBYTE(HEALTH)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       amount = CharArrayTo16(ai->val,0) * 0.1f;
+        chrSetMaxDamage(ChrEntityp, amount);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    SetMyHealthTotalF,
+                    ((u16)(HEALTH*10)),
+                    (HEALTH))
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SET ARMOUR
+//==============================================================================

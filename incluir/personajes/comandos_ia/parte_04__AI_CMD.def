@@ -1,0 +1,992 @@
+
+_AI_CMD(
+    {
+    AIRecord1 *ai = AiListp + Offset;
+    if (removed_animation_routine_27(ChrEntityp))
+    {
+        Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+    }
+    else
+    {
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+    }
+    break;
+})
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY RUNNING TO BOND POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_RUNNING_TO_BOND_POSITION */
+#define CMDNAME TRYRunToBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Run to Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Guard has died or Bond is at an unreachable area (no navigation
+*             pads in area)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (chrGoToBond(ChrEntityp, SPEED_RUN))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY WALKING TO BOND POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_WALKING_TO_BOND_POSITION */
+#define CMDNAME TRYWalkToBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to walk to Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Guard has died or Bond is at an unreachable area (no navigation
+*             pads in area)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrGoToBond(ChrEntityp, SPEED_WALK))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY SPRINTNING TO BOND POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_SPRINTNING_TO_BOND_POSITION */
+#define CMDNAME TRYSprintToBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Sprint to Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Guard has died or Bond is at an unreachable area (no navigation
+*             pads in area)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrGoToBond(ChrEntityp, SPEED_SPRINT))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## REMOVED COMMAND2B
+//==============================================================================
+
+/* #define CMDNAME REMOVED_COMMAND2B */
+#define CMDNAME TRYFindCover
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try finding cover
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (removed_animation_routine_2B(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY RUNNING TO CHR POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_RUNNING_TO_CHR_POSITION */
+#define CMDNAME TRYRunToChr
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Run to CHR_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Guard has died or CHR_NUM is at an unreachable area (no navigation
+*             pads in area) or CHR_NUM is dead
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrGoToChr(ChrEntityp, ai->val[0], SPEED_RUN))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    TRYRunToPresetChr,
+                    (CHR_PRESET, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY WALKING TO CHR POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_WALKING_TO_CHR_POSITION */
+#define CMDNAME TRYWalkToChr
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to walk to CHR_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Guard has died or CHR_NUM is at an unreachable area (no navigation
+*             pads in area) or CHR_NUM is dead
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrGoToChr(ChrEntityp, ai->val[0], SPEED_WALK))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    TRYWalkToPresetChr,
+                    (CHR_PRESET, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY SPRINTNING TO CHR POSITION
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_SPRINTNING_TO_CHR_POSITION */
+#define CMDNAME TRYSprintToChr
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to Sprint to CHR_NUM
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Guard has died or CHR_NUM is at an unreachable area (no navigation
+*             pads in area) or CHR_NUM is dead
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrGoToChr(ChrEntityp, ai->val[0] & 0xff, SPEED_SPRINT))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    TRYSprintToPresetChr,
+                    (CHR_PRESET, GOTOLABEL),
+                    (GOTOLABEL))
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HAS STOPPED MOVING
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HAS_STOPPED_MOVING */
+#define CMDNAME IFImOnPatrolOrStopped
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Have I stopped moving?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Check if guard is NOT looking for Bond or if guard has finished
+*             moving to destination
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (chrHasStoppedOrPatroling(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR DYING OR DEAD
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_DYING_OR_DEAD */
+#define CMDNAME IFChrDyingOrDead
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is CHR_NUM dying or dead?
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (!chr || chrIsDead(chr))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    IFImDyingOrDead,
+                    (CHR_SELF, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR DOES NOT EXIST
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_DOES_NOT_EXIST */
+#define CMDNAME IFChrDoesNotExist
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Does CHR_NUM NOT exist? (died and faded/not spawned)
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @return     Continue execution from LABEL if TRUE
+* @exception: This command is used to check if chr has finished dying animation
+*             and faded away, or chr num is free
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (!chr || !chr->model)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  IFIDoNotExist,
+                  (CHR_SELF, GOTOLABEL),
+                  (GOTOLABEL))
+
+_AI_CMD_POLYMORPH(,
+                  IFMyCloneDoesNotExist,
+                  (CHR_CLONE, GOTOLABEL),
+                  (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD SEES BOND
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_SEES_BOND */
+#define CMDNAME IFISeeBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Can I see Bond?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Uses chr->visionrange while checking for Bond. Once Bond has been
+*             spotted, check if Bond and guard are within line of sight
+*             (ignores facing direction).
+*             injured guards will also set spotted Bond state (won't work with
+*             invincible/armoured guards).
+*             If Bond breaks line of sight, do not Go to LABEL. If Bond has broken
+*             line of sight for more than 10 seconds, reset spotted bond state.
+*             When using with IF_GUARD_WAS_SHOT_OR_SEEN_WITHIN_LAST_10_SECS, make
+*             sure IF_GUARD_SEES_BOND takes priority over
+*             IF_GUARD_WAS_SHOT_OR_SEEN_WITHIN_LAST_10_SECS
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (chrCheckTargetInSight(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## RANDOM GENERATE SEED
+//==============================================================================
+
+/* #define CMDNAME RANDOM_GENERATE_SEED */
+#define CMDNAME SetNewRandom
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Generate a random byte and store to My/BG Random
+********************************************************************************
+* @exception: Random byte range is 00-FF (unsigned)
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        ChrEntityp->random = randomGetNext();
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF RANDOM SEED LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_RANDOM_SEED_LESS_THAN */
+#define CMDNAME IFRandomLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/BG Random Less Than BYTE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Compare is unsigned
+*******************************************************************************/
+
+#define PARAMS BYTE(BYTE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > ChrEntityp->random)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(SetNewRandom(),
+                  IFNewRandomLessThan,
+                  (BYTE, GOTOLABEL),
+                  (BYTE, GOTOLABEL))
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF RANDOM SEED GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_RANDOM_SEED_GREATER_THAN */
+#define CMDNAME IFRandomGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is My/BG Random Greater Than BYTE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Compare is unsigned
+*******************************************************************************/
+
+#define PARAMS BYTE(BYTE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < ChrEntityp->random)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(SetNewRandom(),
+                  IFNewRandomGreaterThan,
+                  (BYTE, GOTOLABEL),
+                  (BYTE, GOTOLABEL))
+
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF ALARM IS ON UNUSED
+//==============================================================================
+
+/* #define CMDNAME IF_ALARM_IS_ON_UNUSED */
+#define CMDNAME IFICanHearAlarm
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is alarm is activated and in range?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: This command works but is unused in retail game, use IF_ALARM_IS_ON
+*             instead.
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrCanHearAlarm(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF ALARM IS ON
+//==============================================================================
+
+/* #define CMDNAME IF_ALARM_IS_ON */
+#define CMDNAME IFAlarmIsOn
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is alarm is activated?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (alarmIsActive())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GAS IS LEAKING
+//==============================================================================
+
+/* #define CMDNAME IF_GAS_IS_LEAKING */
+#define CMDNAME IFGasIsLeaking
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is gas leaking?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Once gas leak event has started, always Go to LABEL
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (check_if_toxic_gas_activated())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HEARD BOND
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HEARD_BOND */
+#define CMDNAME IFIHeardBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did I hear Bond fire a weapon?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Uses chr->hearingscale while listening for Bond. To check if Bond has
+*             shot within the last 10 seconds, use
+*             IFIHeardBondRecently
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrIsHearingBond(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD SEE ANOTHER GUARD SHOT
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_SEE_ANOTHER_GUARD_SHOT */
+#define CMDNAME IFISeeSomeoneShot
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did I see another chr shot? (by anyone)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Guard friendly fire (if flagged) will also trigger Go to LABEL.
+*             Checks if chr->chrseeshot is set to valid chrnum (not -1).
+*             Does NOT work with shot invincible/armoured guards
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrSawInjury(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD SEE ANOTHER GUARD DIE
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_SEE_ANOTHER_GUARD_DIE */
+#define CMDNAME IFISeeSomeoneDie
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did I see another chr die? (for any reason)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: When a chr in sight switches to ACT_DIE/ACT_DEAD, Go to LABEL.
+*             Checks if chr->chrseedie is set to valid chrnum (not -1)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrSawDeath(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD AND BOND WITHIN LINE OF SIGHT
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_AND_BOND_WITHIN_LINE_OF_SIGHT */
+#define CMDNAME IFICouldSeeBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If I looked at Bond, could I walk in a straight line to him?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Uses Stand Tiles & ignores facing direction of Bond/guard.
+*             If Prop/guard is in the way do not Go to LABEL.
+*             Does NOT use chr->visionrangefor line of sight check.
+*             Use IFISeeBond to check using chr->visionrange and
+*             IFImOnScreen to account for Bond's view
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (chrCanSeeBond(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD AND BOND WITHIN PARTIAL LINE OF SIGHT
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_AND_BOND_WITHIN_PARTIAL_LINE_OF_SIGHT */
+#define CMDNAME IFICouldSeeBondsStan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If I looked at Bond, could I walk in a straight line to his Stan Tile?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Unused command, functions like above but only Go to LABEL if Bond is
+*             half occluded by Stand Tiles (Neither blocked or within full view)
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)

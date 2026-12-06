@@ -1,0 +1,996 @@
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to CHR_NUM Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       cutoff = CharArrayTo16(ai->val,0) * 10.0f;
+        if (cutoff > chrGetDistanceToChr(ChrEntityp, ai->val[2]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to CHR_NUM Less Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to chr
+* @param      CHR_NUM: ID of Chr (0-255)
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToChrLessThanMeter,
+                    ((u16)(DISTANCE * 10), CHR_NUM, GOTOLABEL),
+                    (DISTANCE, CHR_NUM, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD DISTANCE TO CHR GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_DISTANCE_TO_CHR_GREATER_THAN */
+#define CMDNAME IFMyDistanceToChrGreaterThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to CHR_NUM Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimetre)
+* @param      CHR_NUM: ID of Chr (0-255)
+********************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       cutoff = CharArrayTo16(ai->val,0) * 10.0f;
+        if (cutoff < chrGetDistanceToChr(ChrEntityp, ai->val[2]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is my distance to CHR_NUM Greater Than DISTANCE?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to chr
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFMyDistanceToChrGreaterThanMeters,
+                    ((u16)(DISTANCE * 10), CHR_NUM, GOTOLABEL),
+                    (DISTANCE, CHR_NUM, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY SETTING CHR PRESET TO GUARD WITHIN DISTANCE
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_SETTING_CHR_PRESET_TO_GUARD_WITHIN_DISTANCE */
+#define CMDNAME TRYSettingMyPresetToChrWithinDistanceDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try setting my padpreset to the pad of the first Chr found within DISTANCE
+********************************************************************************
+* @return     Continue execution from LABEL if a Chr is found
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimeter)
+* @exception: Does NOT pick the closest found chr, but whoever was found first
+*             within the DISTANCE argument.
+*******************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai       = AiListp + Offset;
+        f32       distance = CharArrayTo16(ai->val,0) * 10.0f;
+        if (sub_GAME_7F033B38(ChrEntityp, distance))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Try setting my padpreset to the pad of the first Chr found within DISTANCE
+********************************************************************************
+* @return     Continue execution from LABEL if a Chr is found
+* @param      DISTANCE: Float, meters to test
+* @exception: Does NOT pick the closest found chr, but whoever was found first
+*             within the DISTANCE argument.
+*******************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    TRYSettingMyPresetToChrWithinDistanceMeters,
+                    ((u16)(DISTANCE * 10), GOTOLABEL),
+                    (DISTANCE,  GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND DISTANCE TO PAD LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_DISTANCE_TO_PAD_LESS_THAN */
+#define CMDNAME IFBondDistanceToPadLessThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond within DISTANCE to PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimeter)
+********************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        u16       pad   = CharArrayTo16(ai->val,2);
+        f32       value = CharArrayTo16(ai->val,0) * 10.0f;
+        if (value > chrGetDistanceFromBondToPad(ChrEntityp, pad))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond within DISTANCE to PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to pad
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFBondDistanceToPadLessThanMeter,
+                    ((u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND DISTANCE TO PAD GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_DISTANCE_TO_PAD_GREATER_THAN */
+#define CMDNAME IFBondDistanceToPadGreaterThanDecimeter
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond further than DISTANCE to PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Integer, scale is 10 units per meter (decimeter)
+********************************************************************************/
+
+#define PARAMS DBYTE(DISTANCE), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai    = AiListp + Offset;
+        u16       pad   = CharArrayTo16(ai->val,2);
+        f32       value = CharArrayTo16(ai->val,0) * 10.0f;
+        if (value < chrGetDistanceFromBondToPad(ChrEntityp, pad))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond further than DISTANCE to PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      DISTANCE: Float, meters to pad
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFBondDistanceToPadGreaterThanMeter,
+                    ((u16)(DISTANCE * 10), PAD, GOTOLABEL),
+                    (DISTANCE, PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR IN ROOM WITH PAD
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_IN_ROOM_WITH_PAD */
+#define CMDNAME IFChrInRoomWithPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is CHR_NUM in room with PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param      CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        u16       pad_id = CharArrayTo16(ai->val,1);
+        if (chrIfInPadRoom(ChrEntityp, ai->val[0], pad_id))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Am I in room with PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+********************************************************************************/
+_AI_CMD_POLYMORPH(,
+                    IFImInRoomWithPad,
+                    (CHR_SELF, PAD, GOTOLABEL),
+                    (PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND IN ROOM WITH PAD
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_IN_ROOM_WITH_PAD */
+#define CMDNAME IFBondInRoomWithPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Bond in room with PAD?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        u16       pad_id = CharArrayTo16(ai->val,0);
+        if (check_if_actor_is_at_preset(ChrEntityp, pad_id))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND COLLECTED OBJECT
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_COLLECTED_OBJECT */
+#define CMDNAME IFBondCollectedObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Did Bond collect Tagged Object OBJECT_TAG?
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && bondinvHasPropInInv(obj->prop))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF KEY DROPPED
+//==============================================================================
+
+/* #define CMDNAME IF_KEY_DROPPED */
+#define CMDNAME IFKeyDropped
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Is Key, if it exists, "Dropped"? (not moving/in mid-air)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Used to check if a Key with ID has been "Dropped" (RUNTIMEBITFLAG_HASPROJECTILE)
+*             Make sure IFItemIsAttachedToObject takes priority over
+*             IFKeyDropped when using both commands
+*******************************************************************************/
+
+#define PARAMS BYTE(KEY_ID), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (weaponFindThrown(ai->val[0]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF ITEM IS ATTACHED TO OBJECT
+//==============================================================================
+
+/* #define CMDNAME IF_ITEM_IS_ATTACHED_TO_OBJECT */
+#define CMDNAME IFItemIsAttachedToObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Was ITEM_NUM thrown onto Tagged Object
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Used to check if Bond threw an item onto a tagged object.
+*             If used with IFKeyDropped, make sure
+*             IFItemIsAttachedToObject take priority over
+*             IFKeyDropped
+*******************************************************************************/
+
+#define PARAMS BYTE(ITEM_NUM), BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            u8 val;
+            u8 val1;
+            u8 val2;
+        } *ai              = AiListp + Offset;
+        ObjectRecord *obj  = objFindByTagId(ai->val1);
+        bool          pass = FALSE;
+        if (obj && obj->prop)
+        {
+            PropRecord *prop = obj->prop->child;
+            while (prop)
+            {
+                if (prop->type == PROP_TYPE_WEAPON)
+                {
+                    WeaponObjRecord *weapon = prop->weapon;
+                    if (weapon->weaponnum == ai->val)
+                    {
+                        pass = TRUE;
+                        break;
+                    }
+                }
+                prop = prop->prev;
+            }
+        }
+        if (pass)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val2);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND HAS ITEM EQUIPPED
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_HAS_ITEM_EQUIPPED */
+#define CMDNAME IFBondHasItemEquipped
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond has an item equipped (currently held)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(ITEM_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] == getCurrentPlayerWeaponId(GUNRIGHT) || ai->val[0] == getCurrentPlayerWeaponId(GUNLEFT))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECT EXISTS
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECT_EXISTS */
+#define CMDNAME IFObjectExists
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged object exists in level
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECT NOT DESTROYED
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECT_NOT_DESTROYED */
+#define CMDNAME IFObjectNotDestroyed
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged object is not destroyed
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && objIsHealthy(obj))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECT WAS ACTIVATED
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECT_WAS_ACTIVATED */
+#define CMDNAME IFObjectWasActivated
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged object was activated since last check
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: When executed, it will clear tagged objects activated flag.
+*             Only Bond and OBJECT_ACTIVATE can activate tagged objects.
+*             Bond can NOT activate destroyed objects
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && (obj->runtime_bitflags & RUNTIMEBITFLAG_ACTIVATED))
+        {
+            obj->runtime_bitflags &= ~RUNTIMEBITFLAG_ACTIVATED;
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND USED GADGET ON OBJECT
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_USED_GADGET_ON_OBJECT */
+#define CMDNAME IFBondUsedGadgetOnObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond used a gadget item on a tagged object since last check
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Gadgets are a pre-defined list of items set to gadget flag:
+*               ITEM_BOMBDEFUSER
+*               ITEM_DATATHIEF
+*               ITEM_DOORDECODER
+*               ITEM_EXPLOSIVEFLOPPY
+*               ITEM_DATTAPE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && (obj->openstate & PROPSTATE_ACTIVATED))
+        {
+            obj->openstate &= ~PROPSTATE_ACTIVATED;
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT ACTIVATE
+//==============================================================================
+
+/* #define CMDNAME OBJECT_ACTIVATE */
+#define CMDNAME ActivateObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Activate a tagged object
+********************************************************************************
+* @exception: Does NOT check if object has been destroyed
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            if (obj->prop->type == PROP_TYPE_DOOR)
+            {
+                doorActivateWrapper(obj->prop);
+            }
+            else if (obj->prop->type == PROP_TYPE_OBJ || obj->prop->type == PROP_TYPE_WEAPON)
+            {
+                propobjInteract(obj->prop);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//##  DESTROY OBJECT
+//==============================================================================
+// Canonical Name : destroyobj
+/* #define CMDNAME OBJECT_DESTROY */
+#define CMDNAME DestroyObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Destroy/explode a tagged object
+********************************************************************************
+* @exception: Only works if object is not destroyed.
+*             Can NOT destroy invincible objects
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            if (!objGetDestroyedLevel(obj))
+            {
+                f32 damage = ((obj->damage - obj->maxdamage) + 1) / 250.0f;
+                objApplyDamage(obj, damage, &obj->runtime_pos, 29, -1);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT DROP FROM CHR
+//==============================================================================
+
+/* #define CMDNAME OBJECT_DROP_FROM_CHR */
+#define CMDNAME DropObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Drop tagged object held by/attached to chr
+********************************************************************************
+* @exception: Item must be held by or attached to a chr.
+*             Embedded objects will not drop, only works with attached objects.
+*             Props can be damaged on drop
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->prop->parent && obj->prop->parent->type == PROP_TYPE_CHR)
+        {
+            ChrRecord *chr = obj->prop->parent->chr;
+            propobjSetDropped(obj->prop, 2);
+            chr->hidden |= CHRHIDDEN_DROP_HELD_ITEMS;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR DROP ALL CONCEALED ITEMS
+//==============================================================================
+
+/* #define CMDNAME CHR_DROP_ALL_CONCEALED_ITEMS */
+#define CMDNAME ChrDropAllConcealedItems
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Make chr/me drop all concealed attachments
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Item must be attached to chr, to drop held items use
+*             ChrDropAllHeldItems.
+*             Embedded objects will not drop, only works with attached objects.
+*             Props can be damaged on drop
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && chr->prop)
+        {
+            chrDropItems(chr);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+// POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  DropAllConcealedItems,
+                  (CHR_SELF),
+                  ())
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR DROP ALL HELD ITEMS
+//==============================================================================
+
+/* #define CMDNAME CHR_DROP_ALL_HELD_ITEMS */
+#define CMDNAME ChrDropAllHeldItems
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Make chr drop all held items
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Items must be held by chr, to drop concealed attachments use
+*             ChrDropAllConcealedItems.
+*             Embedded objects will not drop, only works with attached objects
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && chr->prop)
+        {
+            if (chr->weapons_held[GUNRIGHT])
+            {
+                propobjSetDropped(chr->weapons_held[GUNRIGHT], 1);
+                chr->hidden |= CHRHIDDEN_DROP_HELD_ITEMS;
+            }
+            if (chr->weapons_held[GUNLEFT])
+            {
+                propobjSetDropped(chr->weapons_held[GUNLEFT], 1);
+                chr->hidden |= CHRHIDDEN_DROP_HELD_ITEMS;
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+// POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                  DropAllHeldItems,
+                  (CHR_SELF),
+                  ())
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND COLLECT OBJECT
+//==============================================================================
+
+/* #define CMDNAME BOND_COLLECT_OBJECT */
+#define CMDNAME BondCollectObject

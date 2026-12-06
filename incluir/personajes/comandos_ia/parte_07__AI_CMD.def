@@ -1,0 +1,997 @@
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Force Bond to instantly collect a tagged object
+********************************************************************************
+* @exception: Does not trigger bottom text telling player they collected an item
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop)
+        {
+            bool a = propPickupByPlayer(obj->prop, 0);
+            propExecuteTickOperation(obj->prop, a);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR EQUIP OBJECT
+//==============================================================================
+
+/* #define CMDNAME CHR_EQUIP_OBJECT */
+#define CMDNAME ChrEquipObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes chr hold tagged object
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: If chrs hands are occupied, object will be equipped as a concealed
+*             attachment, but if tagged object's GUNHAND flag is free on guard
+*             then guard will equip weapon.
+*             Tagged objects Prop MUST have a holding position command within
+*             the model file
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(CHR_NUM)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        ChrRecord *   chr = chrFindById(ChrEntityp, ai->val[1]);
+        if (obj && obj->prop && chr)
+        {
+            if (obj->prop->parent)
+            {
+                objDetach(obj->prop);
+            }
+            else
+            {
+                chrpropDeregisterRooms(obj->prop);
+                chrpropDelist(obj->prop);
+                chrpropDisable(obj->prop);
+            }
+            if (obj->type != PROPDEF_COLLECTABLE || !chrEquipWeapon(obj, chr))
+            {
+                chrpropReparent(obj->prop, chr->prop);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## Move Object (Canonical Name)
+//==============================================================================
+//Canonical Name: MoveObj
+/* #define CMDNAME OBJECT_MOVE_TO_PAD */
+#define CMDNAME MoveObject
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Move object to PAD
+********************************************************************************
+* @exception: If object is assigned to padextra type, then object scale will be
+*             lost after moving to target pad.
+*             Object will inherit rotation from target pad
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), DBYTE(PAD)
+
+_AI_CMD(
+    {
+        AIRecord *          ai  = AiListp + Offset;
+        ObjectRecord *      obj = objFindByTagId(ai->val[0]);
+        volatile PadRecord *pad;
+        u16                 padnum = CharArrayTo16(ai->val,1);
+        Mtxf                matrix;
+        if (obj && obj->prop)
+        {
+            if (isNotBoundPad(padnum))
+            {
+                pad = &g_CurrentSetup.pads[padnum];
+            }
+            else
+            {
+                pad = (PadRecord *)&g_CurrentSetup.boundpads[getBoundPadNum(padnum)];
+            }
+            matrix_4x4_set_basis_and_position_target(&matrix, 0, 0, 0, -pad->target.x, -pad->target.y, -pad->target.z, pad->up.x, pad->up.y, pad->up.z);
+            if (obj->model)
+            {
+                matrix_scalar_multiply(obj->model->scale, &matrix);
+            }
+            sub_GAME_7F04088C(obj, pad, &matrix, pad->stan, pad);
+            setupUpdateObjectRoomPosition(obj);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## DOOR OPEN
+//==============================================================================
+
+/* #define CMDNAME DOOR_OPEN */
+#define CMDNAME DoorOpen
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Open tagged door even if locked
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *  ai  = AiListp + Offset;
+        DoorRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->prop->type == PROP_TYPE_DOOR)
+        {
+            doorActivate(obj, DOORSTATE_OPENING);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## DOOR CLOSE
+//==============================================================================
+
+/* #define CMDNAME DOOR_CLOSE */
+#define CMDNAME DoorClose
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Close tagged door
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord *  ai  = AiListp + Offset;
+        DoorRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->prop->type == PROP_TYPE_DOOR)
+        {
+            doorActivate(obj, DOORSTATE_CLOSING);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF DOOR STATE EQUAL
+//==============================================================================
+
+/* #define CMDNAME IF_DOOR_STATE_EQUAL */
+#define CMDNAME IFDoorStateEqual
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged door state matches any of bit field
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Use DOOR_STATE_# flags for door state argument.
+*             Flags can be combined
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(DOOR_STATE), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai   = AiListp + Offset;
+        ObjectRecord *obj  = objFindByTagId(ai->val[0]);
+        bool          pass = FALSE;
+        if (obj && obj->prop && obj->type == PROPDEF_DOOR)
+        {
+            DoorRecord *door = (DoorRecord *)obj;
+            if (door->openstate == DOORSTATE_STATIONARY)
+            {
+                if (door->openPosition <= 0)
+                {
+                    pass = (ai->val[1] & DOOR_STATE_CLOSED) != 0;
+                }
+                else
+                {
+                    pass = (ai->val[1] & DOOR_STATE_OPEN) != 0;
+                }
+            }
+            else if (door->openstate == DOORSTATE_OPENING || door->openstate == DOORSTATE_WAITING)
+            {
+                pass = (ai->val[1] & DOOR_STATE_OPENING) != 0;
+            }
+            else if (door->openstate == DOORSTATE_CLOSING)
+            {
+                pass = (ai->val[1] & DOOR_STATE_CLOSING) != 0;
+            }
+        }
+        if (pass)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged door state is ...
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                    IFDoorClosed,
+                    (DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpen,
+                    (DOOR_STATE_OPEN, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorClosing,
+                    (DOOR_STATE_CLOSING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpening,
+                    (DOOR_STATE_OPENING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpenOrClosed,
+                    (IFDOOR_STATE_OPEN | DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpeningOrClosing,
+                    (DOOR_STATE_CLOSING | DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpenOrClosing,
+                    (DOOR_STATE_OPEN | DOOR_STATE_CLOSING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorNotOpening,
+                    (DOOR_STATE_OPEN | DOOR_STATE_CLOSING | DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorClosedOrOpening,
+                    (DOOR_STATE_CLOSED | DOOR_STATE_OPENING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpenOrOpening,
+                    (DOOR_STATE_OPEN | DOOR_STATE_OPENING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorNotClosing,
+                    (DOOR_STATE_OPEN | DOOR_STATE_OPENING | DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorOpeningOrClosed,
+                    (DOOR_STATE_OPENING | DOOR_STATE_CLOSED, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorNotOpen,
+                    (DOOR_STATE_OPENING | DOOR_STATE_CLOSED | DOOR_STATE_CLOSING, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    IFDoorNotClosed,
+                    (DOOR_STATE_OPEN | DOOR_STATE_OPENING | DOOR_STATE_CLOSING, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF DOOR HAS BEEN OPENED BEFORE
+//==============================================================================
+
+/* #define CMDNAME IF_DOOR_HAS_BEEN_OPENED_BEFORE */
+#define CMDNAME IFDoorHasBeenOpenedBefore
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged door has been opened before
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: If tagged door is open by default in setup, then it must be closed
+*       before it will check if opened again
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->type == PROPDEF_DOOR && (obj->runtime_bitflags & RUNTIMEBITFLAG_BEENOPENED))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## DOOR SET LOCK
+//==============================================================================
+
+/* #define CMDNAME DOOR_SET_LOCK */
+#define CMDNAME DoorSetLock
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set tagged doors lock with flags
+********************************************************************************
+* @exception: Use DOOR_LOCK_# flags for LOCK argument.
+*       Lock flags are same as used within setup for doors and keys
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(LOCK_FLAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->prop->type == PROP_TYPE_DOOR)
+        {
+            DoorRecord *door = (DoorRecord *)obj;
+            u8          bits = ai->val[1];
+            door->keyflags   = door->keyflags | bits;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## DOOR UNSET LOCK
+//==============================================================================
+
+/* #define CMDNAME DOOR_UNSET_LOCK */
+#define CMDNAME DoorUnsetLock
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unset tagged doors lock with flags
+********************************************************************************
+* @exception: Use DOOR_LOCK_# flags for LOCK argument.
+*       Lock flags are same as used within setup for doors and keys
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(LOCK_FLAG)
+
+_AI_CMD(
+    {
+        AIRecord *    ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (obj && obj->prop && obj->prop->type == PROP_TYPE_DOOR)
+        {
+            DoorRecord *door = (DoorRecord *)obj;
+            u8          bits = ai->val[1];
+            door->keyflags &= ~bits;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF DOOR LOCK EQUAL
+//==============================================================================
+
+/* #define CMDNAME IF_DOOR_LOCK_EQUAL */
+#define CMDNAME IFDoorLockEqual
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged doors lock flags matches any lock flag argument
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Use DOOR_LOCK_# flags for LOCK argument.
+*       Lock flags are same as used within setup for doors and keys
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), BYTE(LOCK_FLAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *    ai   = AiListp + Offset;
+        ObjectRecord *obj  = objFindByTagId(ai->val[0]);
+        bool          pass = FALSE;
+        if (obj && obj->prop && obj->prop->type == PROP_TYPE_DOOR)
+        {
+            DoorRecord *door = (DoorRecord *)obj;
+            s32         bits = ai->val[1];
+            if ((door->keyflags & bits) == bits)
+            {
+                pass = TRUE;
+            }
+        }
+        if (pass)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECTIVE NUM COMPLETE
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECTIVE_NUM_COMPLETE */
+#define CMDNAME IFObjectiveNumComplete
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If objective ID completed
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Ignores difficulty settings.
+*             For example - if game on agent and player
+*                completes an unlisted 00 agent objective, checking that
+*                objective num will Go to LABEL
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJ_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            u8 val;
+            u8 label;
+        } *ai = AiListp + Offset;
+        if (objectiveGetCount() > ai->val && OBJECTIVESTATUS_COMPLETE == objectiveGetStatus(ai->val))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->label);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY UNKNOWN6E
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_UNKNOWN6E */
+#define CMDNAME TRYUnknown6e
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unknown command, Go to LABEL
+********************************************************************************
+* @return     Continue execution from LABEL if Successful
+* @exception: Sets chr->padpreset1
+*             BITFIELD (hex):
+*             0001: Sets to nearest pad to path to Bond
+*             0004: ???
+*             0008: ???
+*             0010: ???
+*             0020: ???
+*******************************************************************************/
+
+#define PARAMS BYTE(UNKNOWN_FLAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (check_2328_preset_set_with_method(ChrEntityp, ai->val[0]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY UNKNOWN6F
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_UNKNOWN6F */
+#define CMDNAME TRYUnknown6f
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Unknown command
+********************************************************************************
+* @return     Continue execution from LABEL if Successful
+* @exception: Sets chr->padpreset1
+*             BITFIELD (hex):
+*             0001: Sets to nearest pad to path to Bond
+*             0004: ???
+*             0008: ???
+*             0010: ???
+*             0020: ???
+*******************************************************************************/
+
+#define PARAMS BYTE(UNKNOWN_FLAG), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (sub_GAME_7F033AAC(ChrEntityp, ai->val[0]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GAME DIFFICULTY LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GAME_DIFFICULTY_LESS_THAN */
+#define CMDNAME IFGameDifficultyLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current difficulty is less than DIFFICULTY_ID
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DIFICULTY_ID
+*               01: agent only
+*               02: agent/secret agent
+*               03: agent/secret agent/00 agent
+*******************************************************************************/
+
+#define PARAMS BYTE(DIFICULTY_ID), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > lvlGetSelectedDifficulty())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GAME DIFFICULTY GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GAME_DIFFICULTY_GREATER_THAN */
+#define CMDNAME IFGameDifficultyGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current difficulty is greater than DIFFICULTY_ID
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param DIFICULTY_ID
+*               00: secret agent/00 agent/007
+*               01: 00 agent/007
+*               02: 007 only
+*******************************************************************************/
+
+#define PARAMS BYTE(DIFICULTY_ID), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < lvlGetSelectedDifficulty())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF MISSION TIME LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_MISSION_TIME_LESS_THAN */
+#define CMDNAME IFMissionTimeLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current mission time (in seconds) < SECONDS
+********************************************************************************
+* @return         Continue execution from LABEL if TRUE
+* @param SECONDS: Unsigned Integer seconds, compares against mission timer
+*******************************************************************************/
+
+#define PARAMS DBYTE(SECONDS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       target = CharArrayTo16(ai->val,0);
+        if (target > lvlGetCurrentMultiPlayerSec())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF MISSION TIME GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_MISSION_TIME_GREATER_THAN */
+#define CMDNAME IFMissionTimeGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current mission time (in seconds) > SECONDS
+********************************************************************************
+* @return         Continue execution from LABEL if TRUE
+* @param SECONDS: Unsigned Integer seconds, compares against mission timer
+*******************************************************************************/
+
+#define PARAMS DBYTE(SECONDS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       target = CharArrayTo16(ai->val,0);
+        if (target < lvlGetCurrentMultiPlayerSec())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF SYSTEM POWER TIME LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_SYSTEM_POWER_TIME_LESS_THAN */
+#define CMDNAME IFSystemPowerTimeLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If system powered on time (in minutes) < MINUTES
+********************************************************************************
+* @return         Continue execution from LABEL if TRUE
+* @param MINUTES: Unsigned Integer minutes, compares against mission time
+r*******************************************************************************/
+
+#define PARAMS DBYTE(MINUTES), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       target = CharArrayTo16(ai->val,0) * CHRLV_FRAMERATE_F;
+        if (target > lvlGetCurrentMultiPlayerMin())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF SYSTEM POWER TIME GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_SYSTEM_POWER_TIME_GREATER_THAN */
+#define CMDNAME IFSystemPowerTimeGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If system powered on time (in minutes) > MINUTES
+********************************************************************************
+* @return         Continue execution from LABEL if TRUE
+* @param MINUTES: Unsigned Integer minutes, compares against mission time
+*******************************************************************************/
+
+#define PARAMS DBYTE(MINUTES), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        f32       target = CharArrayTo16(ai->val,0) * CHRLV_FRAMERATE_F;
+        if (target < lvlGetCurrentMultiPlayerMin())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LEVEL ID LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_LEVEL_ID_LESS_THAN */
+#define CMDNAME IFLevelIdLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current level id < LEVEL_ID
+********************************************************************************
+* @return          Continue execution from LABEL if TRUE
+* @param LEVEL_ID: Uses LEVELID enum values, not briefing menu stage number
+*******************************************************************************/
+
+#define PARAMS BYTE(LEVEL_ID), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] > bossGetStageNum())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF LEVEL ID GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_LEVEL_ID_GREATER_THAN */
+#define CMDNAME IFLevelIdGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current level id > LEVEL_ID
+********************************************************************************
+* @return          Continue execution from LABEL if TRUE
+* @param LEVEL_ID: Uses LEVELID enum values, not briefing menu stage number
+*******************************************************************************/
+
+#define PARAMS BYTE(LEVEL_ID), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < bossGetStageNum())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD HITS LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_HITS_LESS_THAN */
+#define CMDNAME IFMyNumArghsLessThan

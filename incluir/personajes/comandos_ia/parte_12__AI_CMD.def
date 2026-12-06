@@ -1,0 +1,987 @@
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## END LEVEL
+//==============================================================================
+
+/* #define CMDNAME EXIT_LEVEL */
+#define CMDNAME EndLevel /* canonical name */
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Exits the level
+********************************************************************************
+* @exception: Recommend not to use this command, instead use GAILIST_END_LEVEL for
+*       exit cutscene ailist.
+*       Retail game has a glitch with hires mode that needs to execute this
+*       command in a loop, check Cuba's 1000 List
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        if (cameraBufferToggle)
+        {
+            if (cameraFrameCounter2 == FALSE)
+            {
+                cameraFrameCounter2 = TRUE;
+            }
+        }
+        else
+        {
+            bossReturnTitleStage();
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+//==============================================================================
+//# CINEMATICS
+//==============================================================================
+
+
+/*******************************************************************************
+* Prepare to Transition to bond from Camera
+*******************************************************************************/
+DEFINE(CameraTransitionToBond()
+       Yield()
+       Yield()
+       Yield())
+
+/*******************************************************************************
+* Prepare to Transition from bond to Camera
+*******************************************************************************/
+DEFINE(CameraTransitionFromBond()
+       BondHideWeapons()
+       Yield()
+       Yield()
+       Yield())
+
+
+
+
+
+//==============================================================================
+//## CAMERA RETURN TO BOND
+//==============================================================================
+
+/* #define CMDNAME CAMERA_RETURN_TO_BOND */
+#define CMDNAME CameraReturnToBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Switch back to first person view
+********************************************************************************
+* @exception: Unused command, never used in retail game.
+*       Tagged items within inventory will become invalid after command - only
+*       weapons are safe.
+*       Must have 3 Yield commands before executing this command or else
+*       engine will crash on console (use CameraTransitionToBond).
+*       Mission time is resumed on return to first person view
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        set_camera_mode(CAMERAMODE_FP_NOINPUT);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#undef PARAMS
+#undef CMDNAME
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CAMERA LOOK AT BOND FROM PAD
+//==============================================================================
+
+/* #define CMDNAME CAMERA_LOOK_AT_BOND_FROM_PAD */
+#define CMDNAME CameraLookAtBondFromPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Change view to PAD and look at Bond
+********************************************************************************
+* @exception: Must have a BondHideWeapons and 3 Yield commands before executing
+*       or else engine will crash on console (use CameraTransitionFromBond).
+*       If camera mode is already in third person then you do NOT need to
+*       do the above.
+*       Mission time is paused while in third person
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        u16       padnum = CharArrayTo16(ai->val,0);
+        if (isNotBoundPad(padnum))
+        {
+            g_CameraLookAtBondPad = &g_CurrentSetup.pads[padnum];
+        }
+        else
+        {
+            g_CameraLookAtBondPad = (PadRecord *) &g_CurrentSetup.boundpads[getBoundPadNum(padnum)];
+        }
+        set_camera_mode(CAMERAMODE_POSEND);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CAMERA SWITCH
+//==============================================================================
+
+/* #define CMDNAME CAMERA_SWITCH */
+#define CMDNAME CameraSwitch
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Change view to tagged cameras position and rotation
+********************************************************************************
+* @exception: Must have a BondHideWeapons and 3 Yield commands before executing
+*       or else engine will crash on console (use CameraTransitionFromBond).
+*       If camera mode is already in third person then you do NOT need to
+*       do the above
+*       Only look at Bond if flag is set.
+*       Unused flag may have separated look at Bond as x/y flags instead of
+*       a single flag - for retail unused flag does nothing
+*       Mission time is paused while in third person
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), DBYTE(LOOK_AT_BOND_FLAG), DBYTE(UNUSED_FLAG)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        TagObjectRecord *tag = sub_GAME_7F057080(ai->val[0]);
+        if (tag)
+        {
+            int TagIndex = tagGetCommandIndex(tag);
+            if (TagIndex >= 0)
+            {
+                CutsceneRecord *cdef = setupGetPtrToCommandByIndex(tag->OffsetToObj + TagIndex);
+                g_CameraLookAtBondPad = NULL;
+                gBondViewCutscene = cdef;
+                dword_CODE_bss_80079A18 = CharArrayTo16(ai->val,1);
+                dword_CODE_bss_80079A1C = CharArrayTo16(ai->val,3);
+                set_camera_mode(CAMERAMODE_POSEND);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND Y POS LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_Y_POS_LESS_THAN */
+#define CMDNAME IFBondYPosLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's y axis position < Y_POS
+********************************************************************************
+* @return     Continue execution from LABEL if TRYE
+* @param Y_POS signed Integer
+* @exception: Checks if Bond's y axis is below Y_POS.
+*       Uses world units. (scale is 1:1 to in-game position.)
+*       Bond's point of view is accounted for by command (like debug's manpos)
+*******************************************************************************/
+
+#define PARAMS DBYTE(Y_POS), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        f32       bondpos = (s16) CharArrayTo16(ai->val,0);
+        if (getCurrentPlayerProp()->pos.y < bondpos)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## HUD HIDE AND LOCK CONTROLS AND PAUSE MISSION TIME
+//==============================================================================
+
+/* #define CMDNAME HUD_HIDE_AND_LOCK_CONTROLS_AND_PAUSE_MISSION_TIME */
+#define CMDNAME BondDisableControl
+
+#define DESCRIPTION \
+/*******************************************************************************
+* hide hud elements, lock player controls and pause mission time
+********************************************************************************
+* @param BITFIELD use HUD_# flags to hide individual Hud Elements
+* @exception: Will not hide element on command execution.
+*       This is needed for dialogue/HUD countdown while in cinema mode.
+*       Flags can be combined together to show multiple elements.
+*       Sequential executions of HUD_HIDE can be used to hide more elements,
+*       but once an element has been hidden it cannot be shown again until
+*       HUD_SHOW_ALL is executed.
+*       Bond can take damage while in locked state.
+*       Mission time is paused while in locked state
+*******************************************************************************/
+
+#define PARAMS BYTE(BITFIELD)
+
+_AI_CMD(
+    {
+        AIRecord1 * ai = AiListp + Offset;
+        gunSetSightVisible(GUNSIGHTREASON_NOCONTROL, FALSE);
+        gunSetGunAmmoVisible(GUNAMMOREASON_NOCONTROL, FALSE);
+        if (!(PLAYERFLAG_NOCONTROL & ai->val))
+        {
+            hudmsgsSetOff(PLAYERFLAG_NOCONTROL);
+        }
+        if (!(ai->val & PLAYERFLAG_LOCKCONTROLS))
+        {
+            bondviewSetUpperTextDisplayFlag(PLAYERFLAG_NOCONTROL);
+        }
+        if (!(ai->val & PLAYERFLAG_NOTIMER))
+        {
+            countdownTimerSetVisible(16, FALSE);
+        }
+        is_timer_active = FALSE;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## HUD SHOW ALL AND UNLOCK CONTROLS AND RESUME MISSION TIME
+//==============================================================================
+
+/* #define CMDNAME HUD_SHOW_ALL_AND_UNLOCK_CONTROLS_AND_RESUME_MISSION_TIME */
+#define CMDNAME BondEnableControl
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Show all hud elements, unlock player control and resume mission time
+********************************************************************************
+* @exception: Should only be executed after HUD_HIDE_AND_LOCK_CONTROLS
+*       Mission time is resumed
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        gunSetSightVisible(GUNSIGHTREASON_NOCONTROL, TRUE);
+        gunSetGunAmmoVisible(GUNAMMOREASON_NOCONTROL, TRUE);
+        hudmsgsSetOn(PLAYERFLAG_NOCONTROL);
+        bondviewClearUpperTextDisplayFlag(2);
+        countdownTimerSetVisible(16, TRUE);
+        is_timer_active = TRUE;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR TRY TELEPORTING TO PAD
+//==============================================================================
+
+/* #define CMDNAME CHR_TRY_TELEPORTING_TO_PAD */
+#define CMDNAME TRYTeleportingChrToPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Teleport chr to PAD
+********************************************************************************
+* @return     Continue execution from LABEL if Successful
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        s32        padnum = CharArrayTo16(ai->val,1);
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        bool       pass = FALSE;
+        PadRecord *pad;
+        f32        FacingDirection;
+        coord3d    pos;
+        StandTile *stan;
+        if (chr)
+        {
+            padnum = chrResolvePadId(ChrEntityp, padnum);
+            if (isNotBoundPad(padnum))
+            {
+                pad = &g_CurrentSetup.pads[padnum];
+            }
+            else
+            {
+                pad = (PadRecord *) &g_CurrentSetup.boundpads[getBoundPadNum(padnum)];
+            }
+            FacingDirection = atan2f(pad->target.x, pad->target.z);
+            pos.x = pad->pos.x;
+            pos.y = pad->pos.y;
+            pos.z = pad->pos.z;
+            stan = pad->stan;
+            sub_GAME_7F03D058(chr->prop, FALSE);
+            if (chrAdjustPosForSpawn(&pos, &stan, FacingDirection, TRUE))
+            {
+                {
+                    chr->prop->pos.x = pos.x;
+                    chr->prop->pos.y = pos.y;
+                    chr->prop->pos.z = pos.z;
+                }
+                chr->prop->stan = stan;
+                chr->chrflags = chr->chrflags | CHRFLAG_INIT;
+                setsubroty(chr->model, FacingDirection);
+                setsuboffset(chr->model, &pos);
+                sub_GAME_7F020D94(chr);
+                if (chr->prop == pPlayer->prop)
+                {
+                    pPlayer->pos4.x = pos.x;
+                    pPlayer->pos4.y = pos.y;
+                    pPlayer->pos4.z = pos.z;
+                    pPlayer->current_tile_ptr = stan;
+                }
+                pass = TRUE;
+            }
+            sub_GAME_7F03D058(chr->prop, TRUE);
+        }
+        if (pass)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    TRYTeleportingMeToPad,
+                    (CHR_SELF, PAD, GOTOLABEL),
+                    (PAD, GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## SCREEN FADE TO BLACK
+//==============================================================================
+
+/* #define CMDNAME SCREEN_FADE_TO_BLACK */
+#define CMDNAME ScreenFadeToBlack
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Fades the screen out to black
+********************************************************************************
+* @exception: Fade duration is 1 second
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+    if (stop_time_flag != 2)
+    {
+        currentPlayerSetFadeColour(0, 0, 0, 0);
+        currentPlayerSetFadeFrac(CHRLV_FRAMERATE_F, 1);
+    }
+    Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+    break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## SCREEN FADE FROM BLACK
+//==============================================================================
+
+/* #define CMDNAME SCREEN_FADE_FROM_BLACK */
+#define CMDNAME ScreenFadeFromBlack
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Fades the screen from black
+********************************************************************************
+* @exception: Fade duration is 1 second
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        if (stop_time_flag != 2)
+        {
+            currentPlayerSetFadeColour(0, 0, 0, 1);
+            currentPlayerSetFadeFrac(CHRLV_FRAMERATE_F, 0);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF SCREEN FADE COMPLETED
+//==============================================================================
+
+/* #define CMDNAME IF_SCREEN_FADE_COMPLETED */
+#define CMDNAME IFScreenFadeCompleted
+
+#define DESCRIPTION \
+/*******************************************************************************
+* When screen fade has completed (from/to black)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Fade duration is 1 second
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        if (pPlayer->colourfadetimemax60 < 0)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR HIDE ALL
+//==============================================================================
+
+/* #define CMDNAME CHR_HIDE_ALL */
+#define CMDNAME HideAllChrs
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Hide all characters in level - including Bond's third person model.
+********************************************************************************
+* @exception: Hidden characters will halt their AI List execution until unhidden
+*       Execute this before switching to exit camera or Bond will disappear
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        s32 num;
+        for (num = get_numguards() - 1; num >= 0; num--)
+        {
+            if (g_ChrSlots[num].model != NULL)
+            {
+                g_ChrSlots[num].chrflags |= CHRFLAG_HIDDEN;
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR SHOW ALL
+//==============================================================================
+
+/* #define CMDNAME CHR_SHOW_ALL */
+#define CMDNAME ShowAllChrs
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Show all characters previously hidden by HideAllChrs
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        s32 num;
+        for (num = get_numguards() - 1; num >= 0; num--)
+        {
+            g_ChrSlots[num].chrflags &= ~CHRFLAG_HIDDEN;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+//==============================================================================
+//# CINEMATICS END
+//==============================================================================
+
+
+
+
+
+//==============================================================================
+//## DOOR OPEN INSTANT
+//==============================================================================
+
+/* #define CMDNAME DOOR_OPEN_INSTANT */
+#define CMDNAME DoorOpenInstant
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Instantly open tagged door
+********************************************************************************
+* @exception: Mostly used for cutscenes, does NOT trigger door opening sfx.
+*       Open tagged door even if locked
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        DoorRecord *door = objFindByTagId(ai->val[0]);
+        if (door && door->prop)
+        {
+            door->speed = 0;
+            door->openPosition = door->maxFrac;
+            door->openedTime = g_GlobalTimer;
+            door->openstate = DOORSTATE_STATIONARY;
+            sub_GAME_7F052B00(door);
+            doorActivatePortal(door);
+            sub_GAME_7F053B10(door);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR REMOVE ITEM IN HAND
+//==============================================================================
+
+/* #define CMDNAME CHR_REMOVE_ITEM_IN_HAND */
+#define CMDNAME ChrRemoveItemInHand
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Remove the item held by HAND_INDEX
+********************************************************************************
+* @exception: Does NOT drop item, instead clears holding item flag for HAND_INDEX
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(HAND_INDEX)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr)
+        {
+            chrSetWeaponFlag4(chr, ai->val[1]);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF NUMBER OF ACTIVE PLAYERS LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_NUMBER_OF_ACTIVE_PLAYERS_LESS_THAN */
+#define CMDNAME IfNumberOfActivePlayersLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If the number of active players < NUMBER
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Single player always has a total of active players set to 1
+*******************************************************************************/
+
+#define PARAMS BYTE(NUMBER), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        struct
+        {
+            u8 cmd;
+            s8 val;
+            u8 label;
+        } *ai = AiListp + Offset;
+        if (getPlayerCount() < ai->val)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->label);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* If Single Player
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                    IFSinglePlayer,
+                    (2, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND ITEM TOTAL AMMO LESS THAN
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_ITEM_TOTAL_AMMO_LESS_THAN */
+#define CMDNAME IFBondItemTotalAmmoLessThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond's total ammo for item < AMMO_TOTAL
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @param AMMO_TOTAL singed char includes loaded gun + reserve
+*******************************************************************************/
+
+#define PARAMS BYTE(ITEM_NUM), BYTE(AMMO_TOTAL), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        if (currentPlayerGetAmmoCount((s8) ai->val[0]) < (s8) ai->val[1])
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND EQUIP ITEM
+//==============================================================================
+
+/* #define CMDNAME BOND_EQUIP_ITEM */
+#define CMDNAME BondEquipItem
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Forces Bond to equip an item - only works in first person
+********************************************************************************
+* @exception: Can be used for any item, even if Bond does NOT have it in inventory
+*******************************************************************************/
+
+#define PARAMS BYTE(ITEM_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        currentPlayerEquipWeaponWrapper(GUNRIGHT, (s8) ai->val[0]);
+        currentPlayerEquipWeaponWrapper(GUNLEFT, 0);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND EQUIP ITEM CINEMA
+//==============================================================================
+
+/* #define CMDNAME BOND_EQUIP_ITEM_CINEMA */
+#define CMDNAME BondEquipItemCinema
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Forces Bond to equip an item - only works in third person (cinema)
+********************************************************************************
+* @exception: Can be used for any item, even if Bond does NOT have it in inventory
+*******************************************************************************/
+
+#define PARAMS BYTE(ITEM_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        currentPlayerUnEquipWeaponWrapper(GUNRIGHT, (s8) ai->val[0]);
+        currentPlayerUnEquipWeaponWrapper(GUNLEFT, 0);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND SET LOCKED VELOCITY
+//==============================================================================
+
+/* #define CMDNAME BOND_SET_LOCKED_VELOCITY */
+#define CMDNAME BondSetLockedVelocity
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Forces Bond to move in X/Z direction
+********************************************************************************
+* @param X/Z_SPEED60 is number of world units per tick (1 = 0.6m/s)
+* @exception: Only works when Bond has been locked by HUD_HIDE_AND_LOCK_CONTROLS.
+*       Used for dam jump.
+*       Uses world units. (scale is 1:1 to in-game position.)
+*******************************************************************************/
+
+#define PARAMS BYTE(X_SPEED60), BYTE(Z_SPEED60)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        g_ForceBondMoveOffset.x = (s8) ai->val[0];
+        g_ForceBondMoveOffset.y = 0;
+        g_ForceBondMoveOffset.z = (s8) ai->val[1];
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECT IN ROOM WITH PAD
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECT_IN_ROOM_WITH_PAD */
+#define CMDNAME IFObjectInRoomWithPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If tagged object in the same room with PAD
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG), DBYTE(PAD), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        u16           padnum = CharArrayTo16(ai->val,1);
+        PadRecord *pad;
+        ObjectRecord *obj = objFindByTagId(ai->val[0]);
+        if (isNotBoundPad(padnum))
+        {
+            pad = &g_CurrentSetup.pads[padnum * 1];
+        }
+        else
+        {
+            pad = (PadRecord *) &g_CurrentSetup.boundpads[getBoundPadNum(padnum)];
+        }
+        if (pad->stan && obj && obj->prop && (pad->stan->RoomID == obj->prop->stan->RoomID))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD IS FIRING AND LOCKED FORWARD
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_IS_FIRING_AND_TARGET_180_RANGE */
+#define CMDNAME IFImFiringAndLockedForward
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If guard is in firing state (ACT_ATTACK) and TARGET_180_RANGE is set
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)

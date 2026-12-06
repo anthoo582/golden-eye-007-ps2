@@ -1,0 +1,880 @@
+
+_AI_CMD(
+    {
+        AIRecord1 * ai = AiListp + Offset;
+        if (ChrEntityp->actiontype == ACT_ATTACK &&
+            !ChrEntityp->act_attack.type_of_motion &&
+             ChrEntityp->act_attack.attacktype & ATTACKTYPE_DONTTURN)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF GUARD IS FIRING
+//==============================================================================
+
+/* #define CMDNAME IF_GUARD_IS_FIRING */
+#define CMDNAME IFImFiring
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If guard is in firing state (ACT_ATTACK)
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 * ai = AiListp + Offset;
+        if (ChrEntityp->actiontype == ACT_ATTACK)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## SWITCH ENVIRONMENT
+//==============================================================================
+
+/* #define CMDNAME SWITCH_SKY */
+#define CMDNAME SwitchSky
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Instantly switch Sky to the Alternative Sky
+********************************************************************************
+* @exception: Can NOT be stopped after executing.
+*       Level must have a Sky assigned or will crash!
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        switch_to_solosky2(1.0);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## TRIGGER FADE AND EXIT LEVEL ON BUTTON PRESS
+//==============================================================================
+
+/* #define CMDNAME TRIGGER_FADE_AND_EXIT_LEVEL_ON_BUTTON_PRESS */
+#define CMDNAME TriggerFadeAndExitLevelOnButtonPress
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If player pressed any button, fade to black and exit level
+********************************************************************************
+* @exception: This command activates a state where game will fade to black when
+*       button input is detected from controller 1.
+*       Does NOT pause mission time
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        if (stop_time_flag == FALSE)
+        {
+            stop_time_flag = TRUE;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND IS DEAD
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_IS_DEAD */
+#define CMDNAME IFBondIsDead
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond has died/been killed
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        if (pPlayer->bonddead)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND DISABLE DAMAGE AND PICKUPS
+//==============================================================================
+
+/* #define CMDNAME BOND_DISABLE_DAMAGE_AND_PICKUPS */
+#define CMDNAME BondDisableDamageAndPickups
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Disables Bond damage and ability to pick up items
+********************************************************************************
+* @exception: Commonly used for level exit AI Lists - prevents Bond dying after
+*       triggering exit cutscene.
+*       Use IF_BOND_DAMAGE_AND_PICKUPS_DISABLED to check if flag is set on
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        g_PlayerInvincible = TRUE;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND HIDE WEAPONS
+//==============================================================================
+
+/* #define CMDNAME BOND_HIDE_WEAPONS */
+#define CMDNAME BondHideWeapons
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Set Bond's left/right weapons to be invisible
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        remove_item_in_hand(GUNRIGHT);
+        remove_item_in_hand(GUNLEFT);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CAMERA ORBIT PAD
+//==============================================================================
+
+/* #define CMDNAME CAMERA_ORBIT_PAD */
+#define CMDNAME CameraOrbitPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Change view to orbit a pad with set speed
+********************************************************************************
+* @param LAT_DISTANCE: Unsigned camera distance from pad in centimeters
+* @param VERT_DISTANCE: Signed camera distance from pad in centimeters
+* @param ORBIT_SPEED: Normalised angle -0.5 - 0 - 0.5 (8000 - 7FFF) to rotate
+*                     per frame. Generally stick to a low range as it is used
+*                     for delta timing (FF00-0100) (-0.02 - 0 - 0.02)
+* @param PAD: pad for camera to target and orbit around
+* @param Y_POS_OFFSET: Signed offset the relative y position for pad
+*                      (boom/jib)
+* @param INITIAL_ROTATION: Counter-clockwise normalised angle 0 - 1.0 (65535)
+* @exception: Must have a BondHideWeapons and 3 Yield commands before executing
+*       or else engine will crash on console (use CameraTransitionFromBond).
+*       If camera mode is already in third person then you do NOT need to do
+*       the above.
+*       Mission time is paused while in third person
+*******************************************************************************/
+
+#define PARAMS DBYTE(LAT_DISTANCE), DBYTE(VERT_DISTANCE), DBYTE(ORBIT_SPEED60), DBYTE(PAD), DBYTE(Y_POS_OFFSET), DBYTE(INITIAL_ROTATION)
+
+_AI_CMD(
+    {
+        AIRecord * ai = AiListp + Offset;
+        s32       padnum;
+        s32       speed60;
+        s32       camDististance;
+        s32       targetHeight;
+        s32       camHeight;
+        s32       start;
+        camDististance          = CharArrayTo16(ai->val, 0);
+        camHeight               = (s16)CharArrayTo16(ai->val, 2);
+        speed60                 = (s16)CharArrayTo16(ai->val, 4);
+        padnum                  = CharArrayTo16(ai->val, 6);
+        targetHeight            = (s16)CharArrayTo16(ai->val, 8);
+        start                   = CharArrayTo16(ai->val, 10);
+        g_CameraLookAtBondPad = NULL;
+        gBondViewCutscene       = NULL;
+        flt_CODE_bss_80079A00   = (start * M_TAU_F) / M_U16_MAX_VALUE_F; /*unit direction 0 - 1 (increments are 0.000001)*/
+        flt_CODE_bss_80079A04   = (speed60 * M_TAU_F) / M_U16_MAX_VALUE_F; /*how many increments per frame*/
+        flt_CODE_bss_80079A08   = camDististance;
+        flt_CODE_bss_80079A0C   = camHeight;
+        flt_CODE_bss_80079A10   = targetHeight;
+        dword_CODE_bss_80079A14 = padnum;
+        set_camera_mode(CAMERAMODE_POSEND);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CREDITS ROLL
+//==============================================================================
+
+/* #define CMDNAME CREDITS_ROLL */
+#define CMDNAME CreditsRoll
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Trigger credits crawl
+********************************************************************************
+* @exception: Credits text and positions are stored in setup intro struct
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        credits_state = TRUE;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CREDITS HAS COMPLETED
+//==============================================================================
+
+/* #define CMDNAME IF_CREDITS_HAS_COMPLETED */
+#define CMDNAME IFCreditsHasCompleted
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If credits crawl has finished
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (credits_state == 2)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF OBJECTIVE ALL COMPLETED
+//==============================================================================
+
+/* #define CMDNAME IF_OBJECTIVE_ALL_COMPLETED */
+#define CMDNAME IFObjectiveAllCompleted
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If all objectives for current difficulty has been completed
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Uses objective difficulty settings within setup, briefing file
+*       settings are not referenced.
+*       Ensure both setup and briefing files are consistent
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (objectiveIsAllComplete())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF FOLDER ACTOR IS EQUAL
+//==============================================================================
+
+/* #define CMDNAME IF_FOLDER_ACTOR_IS_EQUAL */
+#define CMDNAME IFFolderActorIsEqual
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If current Bond equal to folder actor index
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: In retail release only index 0 works.
+*       Originally this would have checked which Bond
+*       (Brosnan/Connery/Moore/Dalton) is currently used, with each briefing
+*       folder using a different Bond likeness in-game. However Rare didn't
+*       have the license to use the other actor's faces so this feature was
+*       removed. Command is only used for Cuba (credits)
+*******************************************************************************/
+
+#define PARAMS BYTE(BOND_ACTOR_INDEX), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (fileGetBondForCurrentFolder() == (s8)ai->val[0])
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF BOND DAMAGE AND PICKUPS DISABLED
+//==============================================================================
+
+/* #define CMDNAME IF_BOND_DAMAGE_AND_PICKUPS_DISABLED */
+#define CMDNAME IFBondDamageAndPickupsDisabled
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If Bond damage and ability to pick up items disabled
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Used to check when Bond has exited level, usually to stop guards from
+*       spawning during mission cinema.
+*       Use BOND_DISABLE_DAMAGE_AND_PICKUPS to set state on
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (g_PlayerInvincible)
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[0]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## MUSIC XTRACK PLAY
+//==============================================================================
+
+/* #define CMDNAME MUSIC_XTRACK_PLAY */
+#define CMDNAME MusicPlaySlot
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Play levels x track for duration
+********************************************************************************
+* @param SECONDS unsigned
+* @param MUSIC_SLOT available music slots range is 0-3
+* @exception: SECONDS_STOPPED_DURATION is used by MUSIC_XTRACK_STOP
+*       When a slot is stopped, the xtrack will continue to play until
+*       this or SECONDS_TOTAL_DURATION reaches 0.
+*       If you do not want this to happen, set SECONDS_STOPPED_DURATION to 0
+*******************************************************************************/
+
+#define PARAMS BYTE(MUSIC_SLOT), BYTE(SECONDS_STOPPED_DURATION), BYTE(SECONDS_TOTAL_DURATION)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        musicPlaySlot((s8)ai->val[0], ai->val[1], ai->val[2]);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## MUSIC XTRACK STOP
+//==============================================================================
+
+/* #define CMDNAME MUSIC_XTRACK_STOP */
+#define CMDNAME MusicStopSlot
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Stop currently playing x track in slot
+********************************************************************************
+* @param MUSIC_SLOT available music slots range is 0-3
+* @exception: Use slot -1 to stop all xtrack slots instantly.
+*       When stopping a music slot, it will let the track continue to play
+*       until the seconds stopped duration time or total time
+*       (set by MUSIC_XTRACK_PLAY) reaches zero.
+*       This is ignored when using music slot -1
+*******************************************************************************/
+
+#define PARAMS BYTE(MUSIC_SLOT)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        musicStopSlot((s8)ai->val[0]);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## TRIGGER EXPLOSIONS AROUND BOND
+//==============================================================================
+
+/* #define CMDNAME TRIGGER_EXPLOSIONS_AROUND_BOND */
+#define CMDNAME TriggerExplosionsAroundBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Triggers explosions around Bond, will continue forever
+********************************************************************************
+* @exception: Does NOT trigger level exit or killed in action state
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        SurroundWithExplosions(0);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF KILLED CIVILIANS GREATER THAN
+//==============================================================================
+
+/* #define CMDNAME IF_KILLED_CIVILIANS_GREATER_THAN */
+#define CMDNAME IFKilledCiviliansGreaterThan
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If total civilians killed > CIVILIANS_KILLED
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Guards flagged with CHRFLAG_COUNT_DEATH_AS_CIVILIAN will count towards
+*       total when killed.
+*       Usually set for scientists/civilians/innocent NPCs
+*******************************************************************************/
+
+#define PARAMS BYTE(CIVILIANS_KILLED), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai = AiListp + Offset;
+        if (ai->val[0] < get_civilian_casualties())
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## IF CHR WAS SHOT SINCE LAST CHECK
+//==============================================================================
+
+/* #define CMDNAME IF_CHR_WAS_SHOT_SINCE_LAST_CHECK */
+#define CMDNAME IFChrWasShotSinceLastCheck
+
+#define DESCRIPTION \
+/*******************************************************************************
+* If chr was shot since last check
+********************************************************************************
+* @return     Continue execution from LABEL if TRUE
+* @exception: Checks chr->chrflags if CHRFLAG_WAS_HIT is set.
+*       If true, unset flag and Go to LABEL.
+*       CHRFLAG_WAS_HIT is set even if guard is invincible
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && chr->chrflags & CHRFLAG_WAS_HIT)
+        {
+            chr->chrflags &= ~CHRFLAG_WAS_HIT;
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[1]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## BOND KILLED IN ACTION
+//==============================================================================
+
+/* #define CMDNAME BOND_KILLED_IN_ACTION */
+#define CMDNAME BondKilledInAction
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Sets briefing status to killed in action, automatic mission failure
+********************************************************************************
+* @exception: Does NOT kill Bond, only changes the mission status
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        g_isBondKIA = TRUE;
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD RAISES ARMS
+//==============================================================================
+
+/* #define CMDNAME GUARD_RAISES_ARMS */
+#define CMDNAME RaiseArms
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me raise my arms for half a second
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chrTrySurprisedSurrender(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GAS LEAK AND FADE FOG
+//==============================================================================
+
+/* #define CMDNAME GAS_LEAK_AND_FADE_FOG */
+#define CMDNAME GasLeakAndFadeFog
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Trigger gas leak event and slowly transition fog to the next fogs slot
+********************************************************************************
+* @exception: This command triggers a gas leak.
+*       For the level egypt, this command will not trigger a gas leak, but
+*       instead will only transition the fog.
+*       Can NOT be stopped after executing.
+*       Level must have a fog assigned or will crash!
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        void *p[3] = ptr_80030A88_3words;
+        init_trigger_toxic_gas_effect(p);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Trigger gas leak event and slowly transition fog to the next fogs slot
+********************************************************************************
+* @exception: This command triggers a gas leak.
+*       For the level Egypt, this command will not trigger a gas leak, but
+*       instead will only transition the fog.
+*       Can NOT be stopped after executing.
+*       Level must have a fog assigned or will crash!
+*       ONLY WORKS FOR LEVEL ID AZTEC
+*******************************************************************************/
+_AI_CMD_POLYMORPH( , FADE_FOG, (), ())
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## OBJECT ROCKET LAUNCH
+//==============================================================================
+
+/* #define CMDNAME OBJECT_ROCKET_LAUNCH */
+#define CMDNAME ObjectRocketLaunch
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Launch a tagged object like a rocket
+********************************************************************************
+* @exception: If tagged object can NOT be turned upright, object will be destroyed
+*       instead.
+*       Can be used to drop attached props
+*******************************************************************************/
+
+#define PARAMS BYTE(OBJECT_TAG)
+
+_AI_CMD(
+    {
+        AIRecord1 *   ai  = AiListp + Offset;
+        ObjectRecord *obj = objFindByTagId(ai->val);
+        if (obj && obj->prop)
+        {
+            sub_GAME_7F03FDA8(obj->prop);
+            if (obj->runtime_bitflags & RUNTIMEBITFLAG_HASPROJECTILE)
+            {
+                obj->projectile->flags |= 0x601;
+                projectileSetSticky(obj->prop);
+                matrix_4x4_set_identity(&obj->projectile->mtx);
+                obj->projectile->speed.x = 0;
+                obj->projectile->speed.y = 1.0f / CHRLV_FRAMERATE_F;
+                obj->projectile->speed.z = 0;
+                obj->projectile->unk10.x = 0;
+                obj->projectile->unk10.y = 0.29166666f;
+                obj->projectile->unk10.z = 0;
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH( , PROP_DROP_FROM_ATTACHMENT, (OBJECT_TAG),
+                  (OBJECT_TAG),DESCRIPTION)
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+/* this allows syntax highlighter to work even on compile */
+ #ifdef _SYNHILITE
+;   }    }
+#endif
+//UNDEF CMDS
+
+#undef _AI_CMD
+#undef _AI_DEBUG
+#undef _AI_CMD_POLYMORPH
+#undef DESCRIPTION
+#undef CMDNAME
+#undef CODE
+#undef PARAMS
+#undef _SYNHILITE

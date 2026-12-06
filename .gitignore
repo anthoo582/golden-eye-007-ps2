@@ -1,0 +1,12 @@
+# Cache de Python
+__pycache__/
+
+# De build/ solo van al repositorio el ELF, su mapa y el paquete de datos; el toolchain y los
+# emuladores locales (build/externo) y los intermedios se quedan fuera.
+build/*
+!build/ps2/
+build/ps2/*
+!build/ps2/SLUS_999.07
+!build/ps2/GE007.DAT
+!build/ps2/goldeneye.elf
+!build/ps2/goldeneye.map

@@ -1,0 +1,985 @@
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_runs_and_fires(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRING ROLL
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRING_ROLL */
+#define CMDNAME TRYFiringRoll
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to roll on ground then fire at Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Bond cannot be too close to guard or it will not work
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_rolls_fires_crouched(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRE OR AIM AT TARGET
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRE_OR_AIM_AT_TARGET */
+#define CMDNAME TRYFireOrAimAtTarget
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try making me aim/fire their weapon at TARGET
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET: 16bit ID
+* @param      BITFIELD: 16bit Target Type
+* @exception: Use TARGET_# flags to set the target type (pad/Bond/chr) or use
+*             Separated commands e.g. GUARD_TRYFIRE_AT_PAD
+*******************************************************************************/
+
+#define PARAMS DBYTE(BITFIELD), DBYTE(TARGET), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai         = AiListp + Offset;
+        s32       targetid   = CharArrayTo16(ai->val,2);
+        s32       targettype = CharArrayTo16(ai->val,0);
+        if (actor_aim_at_actor(ChrEntityp, targettype, targetid))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Try making me aim/fire their weapon at ...
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET: 16bit ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  TRYFireAtPad,
+                  (TARGET_PAD, TARGET, GOTOLABEL),
+                  (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYAimAtPad,
+                  (TARGET_PAD | TARGET_AIM_ONLY, TARGET, GOTOLABEL),
+                  (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYFireAtBond,
+                  (TARGET_BOND, 0, GOTOLABEL),
+                  (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYAimAtBond,
+                  (TARGET_BOND | TARGET_AIM_ONLY, 0, GOTOLABEL),
+                  (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRE OR AIM AT TARGET KNEEL
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRE_OR_AIM_AT_TARGET_KNEEL */
+#define CMDNAME TRYFireOrAimAtTargetKneel
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try making me kneel and aim/fire at TARGET
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET: 16bit ID
+* @param      BITFIELD: 16bit Target Type
+* @exception: Use TARGET_# flags to set the target type (pad/Bond/chr)
+*******************************************************************************/
+
+#define PARAMS DBYTE(BITFIELD), DBYTE(TARGET), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai         = AiListp + Offset;
+        s32       targetid   = CharArrayTo16(ai->val,2);
+        s32       targettype = CharArrayTo16(ai->val,0);
+        if (actor_kneel_aim_at_actor(ChrEntityp, targettype, targetid))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Make me kneel and aim/fire at ...
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET: 16bit ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                  TRYFireAtPadKneeling,
+                  (TARGET_PAD, TARGET, GOTOLABEL),
+                  (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYAimAtPadKneeling,
+                  (TARGET_PAD | TARGET_AIM_ONLY, TARGET, GOTOLABEL),
+                  (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYFireAtBondKneeling,
+                  (TARGET_BOND, 0, GOTOLABEL),
+                  (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYAimAtBondKneeling,
+                  (TARGET_BOND | TARGET_AIM_ONLY, 0, GOTOLABEL),
+                  (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FIRE OR AIM AT TARGET UPDATE
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FIRE_OR_AIM_AT_TARGET_UPDATE */
+#define CMDNAME TRYFireOrAimAtTargetUpdate
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try updating my TARGET
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      BITFIELD: 16bit Target Type Use TARGET_# flags to set the
+*                       target type (pad/Bond/chr)
+* @exception: Only works if guard is currently aiming at a target.
+*             Use TARGET_# flags to set the target type (pad/Bond/chr)
+*******************************************************************************/
+
+#define PARAMS DBYTE(BITFIELD), DBYTE(TARGET), BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai         = AiListp + Offset;
+        s32       targetid   = CharArrayTo16(ai->val,2);
+        s32       targettype = CharArrayTo16(ai->val,0);
+        if (actor_fire_or_aim_at_target_update(ChrEntityp, targettype, targetid))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Try updating my TARGET
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET 16bit ID
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                    TRYFireAtPadUpdate,
+                    (TARGET_PAD, TARGET, GOTOLABEL),
+                    (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                  TRYAimAtPadUpdate,
+                    (TARGET_PAD | TARGET_AIM_ONLY, TARGET, GOTOLABEL),
+                    (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    TRYFireAtBondUpdate,
+                    (TARGET_BOND, 0, GOTOLABEL),
+                    (GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    TRYAimAtBondUpdate,
+                    (TARGET_BOND | TARGET_AIM_ONLY, 0, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY FACING TARGET
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_FACING_TARGET */
+#define CMDNAME TRYFacingTarget
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try making me continuously face TARGET
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @param      TARGET: 16bit ID
+* @param      BITFIELD: 16bit Target Type
+* @exception: If guard was shot while facing target, guard will snap out of facing
+*             state.
+*             Use TARGET_# flags to set the target type (pad/Bond/chr)
+*             Can NOT use TARGET_AIM_ONLY flag
+*******************************************************************************/
+
+#define PARAMS DBYTE(BITFIELD),DBYTE(TARGET),BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai         = AiListp + Offset;
+        s32       targetid   = CharArrayTo16(ai->val,2);
+        s32       targettype = CharArrayTo16(ai->val,0);
+        if (check_set_actor_standing_still(ChrEntityp, targettype, targetid))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[4]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    TRYFacingPad,
+                    (TARGET_PAD, TARGET, GOTOLABEL),
+                    (TARGET, GOTOLABEL))
+_AI_CMD_POLYMORPH(,
+                    TRYFacingBond,
+                    (TARGET_BOND, 0, GOTOLABEL),
+                    (GOTOLABEL))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR HIT BODY PART WITH ITEM DAMAGE
+//==============================================================================
+
+/* #define CMDNAME CHR_HIT_BODY_PART_WITH_ITEM_DAMAGE */
+#define CMDNAME HitChrWithItem
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Hit Chr body part with item damage, play reaction to hit location
+********************************************************************************
+* @exception: Does NOT trigger items firing sfx.
+* @param ITEM_NUM: Item damage uses body part damage modifier.
+* @param PART_NUM: Use HIT_# define for hit part number
+* @param  CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM),BYTE(PART_NUM),BYTE(ITEM_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        vec3d      vec = New_Vector();
+        if (chr && chr->prop)
+        {
+            handles_shot_actors(chr, (s8)ai->val[1], &vec, ai->val[2], NULL);
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    HitMeWithItem,
+                    (CHR_SELF, PART_NUM, ITEM_NUM),
+                    (PART_NUM, ITEM_NUM))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR HIT CHR BODY PART WITH HELD ITEM
+//==============================================================================
+
+/* #define CMDNAME CHR_HIT_CHR_BODY_PART_WITH_HELD_ITEM */
+#define CMDNAME ChrHitChr
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Chr hits Target chrs body part with held item, play reaction to hit location
+********************************************************************************
+* @exception: Does NOT trigger items firing sfx or Chr's firing animation
+* @param ITEM_NUM: Item damage uses body part damage modifier.
+* @param PART_NUM: Use HIT_# define for hit part number
+* @param  CHR_NUM: ID of Chr (0-255)
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM),BYTE(CHR_NUM_TARGET),BYTE(PART_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai   = AiListp + Offset;
+        ChrRecord *chr1 = chrFindById(ChrEntityp, ai->val[0]);
+        ChrRecord *chr2 = chrFindById(ChrEntityp, ai->val[1]);
+        if (chr1 && chr2 && chr1->prop && chr2->prop)
+        {
+            PropRecord *     prop = chrGetEquippedWeaponPropWithCheck(chr1, GUNRIGHT);
+            WeaponObjRecord *weapon;
+            vec3d            vec = New_Vector();
+            if (!prop)
+            {
+                prop = chrGetEquippedWeaponPropWithCheck(chr1, GUNLEFT);
+            }
+            if (prop)
+            {
+                vec.x = chr2->prop->pos.x - chr1->prop->pos.x;
+                vec.y = chr2->prop->pos.y - chr1->prop->pos.y;
+                vec.z = chr2->prop->pos.z - chr1->prop->pos.z;
+                guNormalize(&vec.x, &vec.y, &vec.z);
+                if (prop)
+                {
+                }
+                weapon = prop->weapon;
+                handles_shot_actors(chr2, (s8)ai->val[2], &vec, weapon->weaponnum, 0);
+            }
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+_AI_CMD_POLYMORPH(,
+                    ChrHitMe,
+                    (CHR_NUM, CHR_SELF, PART_NUM),
+                    (CHR_NUM, PART_NUM))
+_AI_CMD_POLYMORPH(,
+                    IHitChr,
+                    (CHR_SELF, CHR_NUM_TARGET, PART_NUM),
+                    (CHR_NUM_TARGET, PART_NUM))
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY THROWING GRENADE
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_THROWING_GRENADE */
+#define CMDNAME TRYThrowingGrenade
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try getting me to throw a grenade at Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: A random number is generated and compared against chr->grenadeprob,
+*             if number is less than grenadeprob throw grenade and Go to LABEL,
+*             else do nothing.
+*             Chr->grenadeprob default is 0 - to change use setup
+*             object 12 or GUARD_SET_GRENADE_PROBABILITY
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord1 *ai = AiListp + Offset;
+        if (actor_draws_throws_grenade_at_player_if_possible(ChrEntityp))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY DROPPING ITEM
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_DROPPING_ITEM */
+#define CMDNAME TRYDroppingItem
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try spawning and drop item with Prop model
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Dropped item uses item type (08) with model number -
+*             They can be picked up.
+*             Grenade/Mines will be dropped live - this is used for cradle
+*             (ailist #0411)
+*******************************************************************************/
+
+#define PARAMS DBYTE(PROP_NUM),BYTE(ITEM_NUM),BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai       = AiListp + Offset;
+        u16       modelnum = CharArrayTo16(ai->val,0);
+        if (chrDropItem(ChrEntityp, modelnum, ai->val[2]))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[3]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD RUNS TO PAD
+//==============================================================================
+
+/* #define CMDNAME GUARD_RUNS_TO_PAD */
+#define CMDNAME RunToPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me Run to pad
+********************************************************************************
+* @param 16bit PAD ID
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        u16       pad = CharArrayTo16(ai->val,0);
+        chrGoToPad(ChrEntityp, pad, SPEED_RUN);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD RUNS TO PAD PRESET
+//==============================================================================
+
+/* #define CMDNAME GUARD_RUNS_TO_PAD_PRESET */
+#define CMDNAME RunToPadPreset
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me Run to my Preset Pad
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+/* PD uses GoTo Pad (speed) which seems better
+switch (AI->val[0])
+{
+    case SPEED_WALK:
+        chrGoToPad(ChrEntityp, ChrEntityp->padpreset1, SPEED_WALK);
+        break;
+    case SPEED_RUN:
+        etc...
+*/
+_AI_CMD(
+    {
+        chrGoToPad(ChrEntityp, ChrEntityp->padpreset1, SPEED_RUN);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD WALKS TO PAD
+//==============================================================================
+
+/* #define CMDNAME GUARD_WALKS_TO_PAD */
+#define CMDNAME WalkToPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me walk to pad
+********************************************************************************
+* @param 16bit PAD ID
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        u16       pad = CharArrayTo16(ai->val,0);
+        chrGoToPad(ChrEntityp, pad, SPEED_WALK);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SPRINTS TO PAD
+//==============================================================================
+
+/* #define CMDNAME GUARD_SPRINTS_TO_PAD */
+#define CMDNAME SprintToPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me Sprint to pad - don't ask me to do this too long
+********************************************************************************
+* @param 16bit PAD ID
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD)
+
+_AI_CMD(
+    {
+        AIRecord *ai  = AiListp + Offset;
+        u16       pad = CharArrayTo16(ai->val,0);
+        chrGoToPad(ChrEntityp, pad, SPEED_SPRINT);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD START PATROL
+//==============================================================================
+
+/* #define CMDNAME GUARD_START_PATROL */
+#define CMDNAME StartPatrol
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me walk a predefined path within setup
+********************************************************************************
+* @exception: Usually paired with GAILIST_SIMPLE_GUARD_DEAF
+*             or GAILIST_SIMPLE_GUARD
+*******************************************************************************/
+
+#define PARAMS BYTE(PATH_NUM)
+
+_AI_CMD(
+    {
+        AIRecord *  ai   = AiListp + Offset;
+        PathRecord *path = pathFindById(ai->val[0]);
+        if_actor_able_set_on_path(ChrEntityp, path);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD SURRENDERS
+//==============================================================================
+
+/* #define CMDNAME GUARD_SURRENDERS */
+#define CMDNAME Surrender
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me surrender and drop all attached and held items
+********************************************************************************
+* @exception: Will NOT drop items embedded within guard
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chrTrySurrender(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD REMOVE FADE
+//==============================================================================
+
+/* #define CMDNAME GUARD_REMOVE_FADE */
+#define CMDNAME RemoveMe
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Makes me fade away - fade time is 90 ticks (1.5 seconds). When
+* the fade finishes, automatically remove guard
+********************************************************************************
+* @exception: Guard collision is ignored during fade
+*             Will NOT drop items
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        chrFadeOut(ChrEntityp);
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## CHR REMOVE INSTANT
+//==============================================================================
+
+/* #define CMDNAME CHR_REMOVE_INSTANT */
+#define CMDNAME ChrRemoveInstant
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Instantly remove CHR_NUM unlike RemoveMe
+********************************************************************************
+* @param      CHR_NUM: ID of Chr (0-255)
+* @exception: Will NOT drop items
+*******************************************************************************/
+
+#define PARAMS BYTE(CHR_NUM)
+
+_AI_CMD(
+    {
+        AIRecord * ai  = AiListp + Offset;
+        ChrRecord *chr = chrFindById(ChrEntityp, ai->val[0]);
+        if (chr && chr->prop)
+        {
+            chr->hidden |= CHRHIDDEN_REMOVE;
+        }
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+//POLYMORPHS
+
+#undef DESCRIPTION
+#define DESCRIPTION \
+/*******************************************************************************
+* Instantly remove me unlike RemoveMe
+********************************************************************************
+* @exception: Will NOT drop items
+*******************************************************************************/
+
+_AI_CMD_POLYMORPH(,
+                    RemoveMeInstantly,
+                    (CHR_SELF),
+                    ())
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## GUARD TRY TRIGGERING ALARM AT PAD
+//==============================================================================
+
+/* #define CMDNAME GUARD_TRY_TRIGGERING_ALARM_AT_PAD */
+#define CMDNAME TRYTriggeringAlarmAtPad
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try to activate alarm assigned to pad
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+* @exception: Does NOT care what object type is at pad, as long as the object
+*             is NOT destroyed.
+*             Checks if guard is alive before activating alarm.
+*             When triggering alarm, guard will be set to state ACT_STARTALARM
+*             and play animation
+*******************************************************************************/
+
+#define PARAMS DBYTE(PAD),BYTE(GOTOLABEL)
+
+_AI_CMD(
+    {
+        AIRecord *ai     = AiListp + Offset;
+        u16       pad_id = CharArrayTo16(ai->val,0);
+        if (chrTryStartAlarm(ChrEntityp, pad_id))
+        {
+            Offset = chraiGoToLabel(AiListp, Offset, ai->val[2]);
+        }
+        else
+        {
+            Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        }
+        break;
+    })
+
+
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## ALARM ON
+//==============================================================================
+
+/* #define CMDNAME ALARM_ON */
+#define CMDNAME AlarmOn
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Activates alarm
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        alarmActivate();
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## ALARM OFF
+//==============================================================================
+
+/* #define CMDNAME ALARM_OFF */
+#define CMDNAME AlarmOff
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Deactivates alarm
+*******************************************************************************/
+
+#define PARAMS /*NONE*/
+
+_AI_CMD(
+    {
+        alarmDeactivate();
+        Offset += CAT(CAT(AI_, CMDNAME), _LENGTH);
+        break;
+    })
+
+#undef PARAMS
+#undef CMDNAME
+#undef DESCRIPTION
+#undef CODE
+
+
+
+
+
+//==============================================================================
+//## REMOVED COMMAND27
+//==============================================================================
+
+/* #define CMDNAME REMOVED_COMMAND27 */
+#define CMDNAME TRYRunFromBond
+
+#define DESCRIPTION \
+/*******************************************************************************
+* Try running from Bond
+********************************************************************************
+* @return     Continue execution from LABEL if successful
+*******************************************************************************/
+
+#define PARAMS BYTE(GOTOLABEL)
